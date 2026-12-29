@@ -17,7 +17,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Informe de Avance de Obra · v14.0 · Alupar</title>
+<title>Informe de Avance de Obra · v14.3 · Alupar</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1207,6 +1207,9 @@ html.restaurando #viewLogin { display: none !important; }
 .dash.wide .d-r2 { grid-template-columns: 1fr 1fr; }
 .dash.wide .d-r3 { grid-template-columns: 1.15fr 1fr 1fr 1fr 1fr; }
 .dash.wide .d-r4 { grid-template-columns: 0.95fr 1.15fr 1.1fr; }
+.dash.wide .d-r4.d-c2 { grid-template-columns: 1fr 1fr; }
+.dash.wide .d-r4.d-c1 { grid-template-columns: 1fr; }
+.dash.wide .d-r2.d-c1 { grid-template-columns: 1fr; }
 .dash:not(.wide) .d-sum { grid-column: 1 / -1; }
 .dash .d-ok { background: #e8f6ea; border-color: #bfe3c4; }
 .dash .d-sky { background: #e6f4fb; border-color: #bfe0f1; }
@@ -1292,7 +1295,7 @@ html.restaurando #viewLogin { display: none !important; }
     </form>
     <p class="text-sm mt-3 text-center"><a href="#" onclick="event.preventDefault(); iadEsqueci();" id="lnkForgot">Olvidé mi contraseña</a></p>
     <div class="sync-login" id="loginSync">☁️ …</div>
-    <div class="rodape-versao">v14.0</div>
+    <div class="rodape-versao">v14.3</div>
   </div>
 </section>
 
@@ -1303,7 +1306,7 @@ html.restaurando #viewLogin { display: none !important; }
       <div class="row items-center gap-2">
         <img class="brand-logo" src="alupar_branco.png" alt="Alupar">
         <div>
-        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v14.0</span></div>
+        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v14.3</span></div>
         </div>
       </div>
       <div class="row items-center gap-3">
@@ -1408,6 +1411,31 @@ html.restaurando #viewLogin { display: none !important; }
                 <button class="btn" data-size="sm" onclick="addObra()" id="btnAddObra">+ Agregar obra</button>
               </div>
               <div id="listaObras"></div>
+            </section>
+          </div>
+          <div class="card hide" id="secMetrados" style="grid-column: 1 / -1">
+            <header><h3>📑 Metrados contratados <span class="badge" data-variant="secondary">Solo admin</span></h3>
+              <p class="muted text-xs" id="mtAyuda">Cantidades del contrato de cada proyecto. Las actividades de los informes se eligen de esta lista y son la base del % del Dashboard.</p></header>
+            <section>
+              <div class="field"><label for="mtObra">Proyecto</label><select class="input" id="mtObra" onchange="mtTrocarObra()"></select></div>
+              <p class="text-sm mt-2" id="mtResumo"></p>
+              <p class="text-xs hide" id="mtErroRegras" style="color:#b42318">⚠️ No se pudo leer/guardar la colección “metrados”: publique el nuevo archivo firestore.rules en Firebase.</p>
+              <div class="row gap-2 mt-2 mb-2" style="flex-wrap:wrap">
+                <button type="button" class="btn" data-size="sm" onclick="mtToggleColar()">📋 Pegar desde Excel</button>
+                <label class="btn" data-variant="outline" data-size="sm" style="cursor:pointer">📎 Subir archivo .xlsx<input type="file" id="mtArq" accept=".xlsx,.xls,.csv" hidden onchange="mtArquivo(this)"></label>
+                <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtAddLinha()">＋ Partida manual</button>
+              </div>
+              <div id="mtColar" class="hide mb-2">
+                <p class="text-xs muted mb-1">En Excel seleccione las filas de la planilla (con los encabezados Cod. Item, Descripción, UNID, Cantidad), cópielas (Ctrl+C) y péguelas aquí.</p>
+                <textarea class="input" id="mtTexto" rows="6" placeholder="Cod. Item  Descripción  UNID  Cantidad ..."></textarea>
+                <button type="button" class="btn mt-1" data-size="sm" onclick="mtProcessar()">Procesar</button>
+              </div>
+              <input class="input mb-2" id="mtBusca" placeholder="Buscar partida (código o descripción)…" oninput="mtRenderTab()">
+              <div id="mtTab" style="max-height: 440px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius)"></div>
+              <div class="row gap-2 mt-2" style="flex-wrap:wrap">
+                <button type="button" class="btn" id="mtSalvar" onclick="mtSalvar()">💾 Guardar metrados</button>
+                <button type="button" class="btn" data-variant="outline" onclick="mtLimpar()">🗑️ Vaciar este proyecto</button>
+              </div>
             </section>
           </div>
           <div class="card hide" id="secImportar">
@@ -1561,7 +1589,9 @@ html.restaurando #viewLogin { display: none !important; }
           <div><h2 class="font-bold" style="font-size:24px;margin:0">Dashboard</h2><p class="muted text-sm" id="dashSub"></p></div>
           <div class="row gap-2" style="flex-wrap:wrap">
             <button type="button" class="btn" data-variant="outline" data-size="sm" id="btnDashBaixar" onclick="dashBaixar()"></button>
-            <button type="button" class="btn" data-size="sm" id="btnDashShare" onclick="dashCompartilhar()"></button>
+            <button type="button" class="btn hide" data-variant="outline" data-size="sm" id="btnDashCfg" onclick="dashCfgAbrir()"></button>
+            <button type="button" class="btn" data-size="sm" id="btnDashCopy" onclick="dashCopiar()"></button>
+            <button type="button" class="btn" data-variant="outline" data-size="sm" id="btnDashShare" onclick="dashCompartilhar()"></button>
           </div>
         </div>
         <div class="dash-filtros">
@@ -1569,6 +1599,7 @@ html.restaurando #viewLogin { display: none !important; }
           <div class="field"><label for="dsContr" id="dlContr"></label><select class="input" id="dsContr" onchange="dashMudar('contr', this.value)"></select></div>
           <div class="field"><label for="dsData" id="dlData"></label><select class="input" id="dsData" onchange="dashMudar('data', this.value)"></select></div>
         </div>
+        <div class="card hide mb-3" id="dashCfg"></div>
         <p class="muted text-sm hide" id="dashVazio"></p>
         <div id="dashCanvasWrap"><div id="dashCanvas" class="dash"></div></div>
       </section>
@@ -1628,7 +1659,7 @@ html.restaurando #viewLogin { display: none !important; }
 </div>
 
 <div class="seal-erro" id="sealErro" role="alert">Error de script</div>
-<div class="rodape-versao hide" id="diagAdmin">v14.0</div>
+<div class="rodape-versao hide" id="diagAdmin">v14.3</div>
 
 <script>
 /* ===================== CONFIGURAÇÃO DO FIREBASE (edite aqui) =====================
@@ -1733,7 +1764,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "14.0";
+  var APP_VERSION = "14.3";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1807,7 +1838,7 @@ window.FIREBASE_CONFIG = {
   function t(k) { return (DICT[lang] && DICT[lang][k]) || DICT.es[k] || k; }
   window.addEventListener('error', function () { var s = document.getElementById('sealErro'); if (s) s.style.display = 'block'; });
 
-  var UNIDADES = ['m³', 'm²', 'ml', 'un', 'kg', 't'];
+  var UNIDADES = ['m³', 'm²', 'ml', 'un', 'kg', 't', 'glb', 'mes'];
   var PAPEIS = ['admin', 'editor', 'leitor'];
   var ADMIN_EMAILS = ['balvernaz@alupar.com.pe', 'admin@alupar.com.pe'];
   var LS_DB = 'iad_db_v90';          // dados locais da versão antiga (só usados para importar manualmente)
@@ -1846,8 +1877,10 @@ window.FIREBASE_CONFIG = {
   //   2) sem internet (ou antes de receber os dados do servidor) o app NÃO grava nada;
   //   3) tudo é lido em tempo real do servidor (onSnapshot) e, ao abrir, só se usa o que o servidor confirmou.
   // =====================================================================
-  function vazio() { return { usuarios: [], informes: [], projetos: [], obras: [], catalogos: { funcoes: [], equipamentos: [] } }; }
-  var COLS = { usuarios: 'usuarios', informes: 'informes', projetos: 'projetos', obras: 'obras', funcoes: 'cat_funcoes', equipamentos: 'cat_equipamentos' };
+  function vazio() { return { usuarios: [], informes: [], projetos: [], obras: [], metrados: [], catalogos: { funcoes: [], equipamentos: [] } }; }
+  var COLS = { usuarios: 'usuarios', informes: 'informes', projetos: 'projetos', obras: 'obras', funcoes: 'cat_funcoes', equipamentos: 'cat_equipamentos', metrados: 'metrados' };
+  var COLS_ESSENC = Object.keys(COLS).filter(function (k) { return k !== 'metrados'; });   // 'metrados' é opcional: se as regras ainda não foram publicadas o app segue funcionando
+  var metradosErro = false;
   var db = vazio();
   function getArr(k) { return (k === 'funcoes' || k === 'equipamentos') ? db.catalogos[k] : db[k]; }
   function setArr(k, v) { if (k === 'funcoes' || k === 'equipamentos') db.catalogos[k] = v; else db[k] = v; }
@@ -1863,10 +1896,10 @@ window.FIREBASE_CONFIG = {
     var c = window.FIREBASE_CONFIG || {};
     return !!(c.apiKey && c.projectId && String(c.apiKey).indexOf('COLE') === -1 && String(c.projectId).indexOf('COLE') === -1);
   }
-  function todosCarregados() { return Object.keys(COLS).every(function (k) { return carregado[k]; }); }
+  function todosCarregados() { return COLS_ESSENC.every(function (k) { return carregado[k]; }); }
   function offline() {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
-    return Object.keys(COLS).some(function (k) { return carregado[k] && doCache[k]; });
+    return COLS_ESSENC.some(function (k) { return carregado[k] && doCache[k]; });
   }
   function podeEscrever() { return !!(sessao && fs && todosCarregados() && !offline()); }
 
@@ -1947,7 +1980,7 @@ window.FIREBASE_CONFIG = {
   function pararListeners() { unsubs.forEach(function (u) { try { u(); } catch (e) {} }); unsubs = []; }
 
   function iniciarListeners() {
-    pararListeners(); carregado = {}; doCache = {}; assinaturas = {}; erroDb = null;
+    pararListeners(); carregado = {}; doCache = {}; assinaturas = {}; erroDb = null; metradosErro = false;
     Object.keys(COLS).forEach(function (k) {
       var un = FS.onSnapshot(FS.collection(fs, COLS[k]), { includeMetadataChanges: true }, function (snap) {
         doCache[k] = !!snap.metadata.fromCache;
@@ -1966,6 +1999,7 @@ window.FIREBASE_CONFIG = {
         }
         agendarRender();
       }, function (e) {
+        if (k === 'metrados') { metradosErro = true; carregado[k] = true; agendarRender(); return; }
         erroDb = e; atualizarBadge();
         if (e && e.code === 'permission-denied') verificarPerfil();
       });
@@ -2046,7 +2080,7 @@ window.FIREBASE_CONFIG = {
   function renderDados() {
     atualizarBadge();
     var diag = document.getElementById('diagAdmin');
-    if (diag) diag.textContent = 'v14.0 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
+    if (diag) diag.textContent = 'v14.3 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
     if (!sessao) return;
     refreshSessao();
     if (!sessao) return;
@@ -2208,6 +2242,7 @@ window.FIREBASE_CONFIG = {
     });
     document.getElementById('btnNovo').classList.toggle('hide', !temPerm('criar_informes'));
     document.getElementById('secUsuarios').classList.toggle('hide', !(isAdmin && temPerm('gerir_usuarios')));
+    document.getElementById('secMetrados').classList.toggle('hide', !isAdmin);
     document.getElementById('secProjetos').classList.toggle('hide', !temPerm('gerir_obras'));
     document.getElementById('secObras').classList.toggle('hide', !temPerm('gerir_obras'));
     document.getElementById('vInicio').querySelector('.row.gap-2.mb-3').classList.toggle('hide', !podeVer);
@@ -2535,6 +2570,7 @@ window.FIREBASE_CONFIG = {
   var adminPendente = false;
   function renderAdmin() {
     renderProjetosObras();
+    renderMetrados();
     atualizarCardImportar();
     var u = document.getElementById('listaUsuarios');
     // não redesenha a lista de usuários enquanto um painel de permisos está aberto (evita perder o que está sendo marcado)
@@ -2860,7 +2896,7 @@ window.FIREBASE_CONFIG = {
     editAtiv = (inf.atividades || []).map(function (a) {
       return {
         nome: a.nome || '', unidade: a.unidade || 'm³', qtdDia: Number(a.qtdDia) || 0, pctDia: Number(a.pctDia) || 0,
-        qtdAcum: Number(a.qtdAcum) || 0, pctAcum: Number(a.pctAcum) || 0,
+        qtdAcum: Number(a.qtdAcum) || 0, pctAcum: Number(a.pctAcum) || 0, itemCod: a.itemCod || '',
         equipos: (a.equipamentos || a.equipos || []).map(function (e) { var hm = hmDe(e); return { nome: e.nome, horas: hm.horas, min: hm.min }; })
       };
     });
@@ -2967,7 +3003,7 @@ window.FIREBASE_CONFIG = {
     editAtiv = (inf.atividades || []).map(function (a) {
       return {
         nome: a.nome || '', unidade: a.unidade || 'm³', qtdDia: Number(a.qtdDia) || 0, pctDia: Number(a.pctDia) || 0,
-        qtdAcum: Number(a.qtdAcum) || 0, pctAcum: Number(a.pctAcum) || 0,
+        qtdAcum: Number(a.qtdAcum) || 0, pctAcum: Number(a.pctAcum) || 0, itemCod: a.itemCod || '',
         equipos: (a.equipamentos || a.equipos || []).map(function (e) { var hm = hmDe(e); return { nome: e.nome, horas: hm.horas, min: hm.min }; })
       };
     });
@@ -2997,6 +3033,7 @@ window.FIREBASE_CONFIG = {
     if (typeof manter === 'string' && obras.some(function (o) { return o.id === manter; })) sel.value = manter;
     document.getElementById('msgSemObras').classList.toggle('hide', obras.length > 0);
     renderContr();
+    try { renderAtividades(); } catch (e) {}              // a lista de atividades depende dos metrados do projeto
     if (visivel('vNovo')) window.atualizarPreview();
   };
 
@@ -3058,8 +3095,244 @@ window.FIREBASE_CONFIG = {
     renderEquipoGeral(); window.atualizarPreview();
   };
 
+
+  // =====================================================================
+  //  METRADOS CONTRATADOS (admin) — base do % de avance
+  // =====================================================================
+  function metradoDe(obraId) { var a = db.metrados || []; for (var i = 0; i < a.length; i++) if (a[i].id === obraId) return a[i]; return null; }
+  function itemRuta(it) { return it.ruta ? it.ruta + ' › ' + it.desc : it.desc; }
+  function itemLabel(it) { return it.cod + ' · ' + itemRuta(it); }
+  function itemNome(it) {                       // nome curto e único que vai para a atividade
+    var p = it.ruta ? it.ruta.split(' › ') : [], partes = [];
+    if (p.length) partes.push(p[0]);
+    if (p.length > 1) partes.push(p[p.length - 1]);
+    partes.push(it.desc);
+    return partes.filter(function (x, k) { return x && partes.indexOf(x) === k; }).join(' – ');
+  }
+  function itemPorCod(obraId, cod) {
+    var m = metradoDe(obraId); if (!m || !cod) return null;
+    var its = m.itens || []; for (var i = 0; i < its.length; i++) if (its[i].cod === cod) return its[i];
+    return null;
+  }
+  function itemDeAtiv(obraId, a) {              // vínculo explícito (itemCod) ou, nos informes antigos, nome idêntico
+    var m = metradoDe(obraId); if (!m || !a) return null;
+    if (a.itemCod) return itemPorCod(obraId, a.itemCod);
+    var n = norm(a.nome || ''), its = m.itens || [];
+    for (var i = 0; i < its.length; i++) if (norm(itemNome(its[i])) === n) return its[i];
+    return null;
+  }
+  function pctSobre(q, base) { return base > 0 ? +((Number(q) || 0) / base * 100).toFixed(2) : 0; }
+  function unidNorm(u) {
+    var s = String(u == null ? '' : u).trim(), k = s.toLowerCase().replace(/\./g, '');
+    var map = { m3: 'm³', 'm³': 'm³', m2: 'm²', 'm²': 'm²', m: 'ml', ml: 'ml', und: 'un', unid: 'un', unidad: 'un', un: 'un', kg: 'kg', t: 't', tn: 't', ton: 't', global: 'glb', glb: 'glb', gl: 'glb', mes: 'mes' };
+    return map[k] || s;
+  }
+  function numTxt(v) {
+    if (typeof v === 'number') return v;
+    var s = String(v == null ? '' : v).replace(/\s|\u00a0/g, '');
+    if (!s) return NaN;
+    if (s.indexOf(',') !== -1 && s.indexOf('.') !== -1) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    else if (s.indexOf(',') !== -1) s = /,\d{3}$/.test(s) && !/^0,/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+    return /^-?\d*\.?\d+$/.test(s) ? Number(s) : NaN;
+  }
+  function parseTSV(txt) {                      // TSV do Excel, com células entre aspas (podem conter quebras de linha)
+    var rows = [], row = [], cur = '', q = false, i = 0, c;
+    txt = String(txt || '').replace(/\r\n?/g, '\n');
+    for (; i < txt.length; i++) {
+      c = txt[i];
+      if (q) { if (c === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"' && cur === '') q = true;
+      else if (c === '\t') { row.push(cur); cur = ''; }
+      else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+  // rows: matriz de células → { itens, total (linhas com código) }
+  function mtParseRows(rows) {
+    var col = { cod: -1, desc: -1, un: -1, qtd: -1, pu: -1 }, ini = 0, r, c, v;
+    for (r = 0; r < Math.min(rows.length, 20); r++) {
+      for (c = 0; c < rows[r].length; c++) {
+        v = norm(String(rows[r][c] == null ? '' : rows[r][c]));
+        if (col.cod < 0 && /^cod/.test(v)) { col.cod = c; ini = Math.max(ini, r + 1); }
+        else if (col.desc < 0 && /descrip|descric/.test(v)) { col.desc = c; ini = Math.max(ini, r + 1); }
+        else if (col.un < 0 && /^(unid|und)/.test(v)) { col.un = c; ini = Math.max(ini, r + 1); }
+        else if (col.qtd < 0 && /^(cantidad|quantidade|metrado)/.test(v)) { col.qtd = c; ini = Math.max(ini, r + 1); }
+        else if (col.pu < 0 && /(valor|precio|preco)\s*unit|^p\.?\s?u\.?$/.test(v)) { col.pu = c; ini = Math.max(ini, r + 1); }
+      }
+    }
+    var reCod = /^\d+(\.\d+)*\.?$/;
+    if (col.cod < 0 || col.qtd < 0) {            // sem cabeçalho: acha a coluna que mais parece código e assume desc/un/qtd à direita
+      var cnt = {}, best = -1;
+      rows.forEach(function (rw) { rw.forEach(function (x, j) { if (reCod.test(String(x == null ? '' : x).trim()) && String(x).indexOf('.') !== -1) cnt[j] = (cnt[j] || 0) + 1; }); });
+      Object.keys(cnt).forEach(function (j) { if (best < 0 || cnt[j] > cnt[best]) best = Number(j); });
+      if (best < 0) return { itens: [], total: 0 };
+      col = { cod: best, desc: best + 1, un: best + 2, qtd: best + 3, pu: best + 4 }; ini = 0;
+    }
+    if (col.desc < 0) col.desc = col.cod + 1;
+    if (col.un < 0) col.un = col.qtd - 1;
+    var todos = [];
+    for (r = ini; r < rows.length; r++) {
+      var rw = rows[r], cod = String(rw[col.cod] == null ? '' : rw[col.cod]).trim().replace(/\.$/, '');
+      if (!reCod.test(cod)) continue;
+      todos.push({ cod: cod, desc: String(rw[col.desc] == null ? '' : rw[col.desc]).replace(/\s+/g, ' ').trim(), un: unidNorm(rw[col.un]), qtd: numTxt(rw[col.qtd]), pu: col.pu >= 0 ? numTxt(rw[col.pu]) : NaN });
+    }
+    var porCod = {}; todos.forEach(function (x) { porCod[x.cod] = x; });
+    var itens = [];
+    todos.forEach(function (x, k) {
+      var folha = !todos.some(function (y) { return y.cod.indexOf(x.cod + '.') === 0; });
+      if (!folha || !(x.qtd > 0)) return;
+      var seg = x.cod.split('.'), anc = [];
+      for (var n = seg.length - 1; n >= 3; n--) { var pa = porCod[seg.slice(0, n).join('.')]; if (pa && pa.desc) anc.unshift(pa.desc); }
+      itens.push({ cod: x.cod, desc: x.desc, ruta: anc.join(' › '), un: x.un, qtd: +x.qtd.toFixed(4), pu: x.pu > 0 ? +x.pu.toFixed(4) : 0 });
+    });
+    return { itens: itens, total: todos.length };
+  }
+
+  var mt = { obraId: '', itens: [], rev: undefined, dirty: false, sig: '' };
+  function mtObras() { return db.projetos.slice().sort(function (a, b) { return String(a.nome).localeCompare(String(b.nome)); }); }
+  function renderMetrados() {
+    var card = document.getElementById('secMetrados');
+    if (!card || card.classList.contains('hide') && !(sessao && sessao.papel === 'admin')) return;
+    var sel = document.getElementById('mtObra'), obras = mtObras();
+    var sig = obras.map(function (o) { return o.id + o.nome; }).join('|');
+    if (sel.getAttribute('data-sig') !== sig) {
+      sel.innerHTML = obras.map(function (o) { return '<option value="' + o.id + '">' + esc(o.nome) + '</option>'; }).join('') || '<option value="">—</option>';
+      sel.setAttribute('data-sig', sig);
+      if (mt.obraId && obras.some(function (o) { return o.id === mt.obraId; })) sel.value = mt.obraId;
+    }
+    document.getElementById('mtErroRegras').classList.toggle('hide', !metradosErro);
+    if (sel.value !== mt.obraId) { mt.obraId = sel.value; mt.dirty = false; mt.sig = ''; }
+    if (!mt.dirty) {
+      var d = metradoDe(mt.obraId), s2 = JSON.stringify(d || null);
+      if (s2 !== mt.sig) { mt.sig = s2; mt.itens = d ? clone(d.itens || []) : []; mt.rev = d ? (Number(d.rev) || 0) : undefined; mtRenderTab(); }
+    }
+    mtResumo();
+  }
+  function mtResumo() {
+    var el = document.getElementById('mtResumo'); if (!el) return;
+    el.textContent = (mt.itens.length ? mt.itens.length + ' ' + LL('partidas con metrado', 'partidas com metrado') : LL('Sin metrados registrados para este proyecto.', 'Sem metrados registrados para este projeto.')) + (mt.dirty ? ' · ⚠️ ' + LL('cambios sin guardar', 'alterações não salvas') : '');
+  }
+  window.mtTrocarObra = function () {
+    if (mt.dirty && !confirm(LL('Hay cambios sin guardar. ¿Descartarlos?', 'Há alterações não salvas. Descartar?'))) { document.getElementById('mtObra').value = mt.obraId; return; }
+    mt.dirty = false; mt.sig = ''; renderMetrados();
+  };
+  window.mtToggleColar = function () { document.getElementById('mtColar').classList.toggle('hide'); };
+  function mtAplicar(res, origem) {
+    if (!res.itens.length) { window.skipUI.toast(LL('No se encontraron partidas con cantidad. Revise que incluya Cod. Item, Descripción, UNID y Cantidad.', 'Nenhuma partida com quantidade encontrada. Verifique Cod. Item, Descrição, UNID e Quantidade.'), { type: 'error', duration: 7000 }); return; }
+    if (mt.itens.length && !confirm(LL('Esto reemplazará los ' + mt.itens.length + ' metrados actuales del proyecto (aún sin guardar). ¿Continuar?', 'Isto substituirá os ' + mt.itens.length + ' metrados atuais do projeto (ainda sem salvar). Continuar?'))) return;
+    mt.itens = res.itens; mt.dirty = true; mtRenderTab(); mtResumo();
+    document.getElementById('mtColar').classList.add('hide'); document.getElementById('mtTexto').value = '';
+    window.skipUI.toast(res.itens.length + LL(' partidas importadas de ', ' partidas importadas de ') + origem + LL('. Revise y pulse “Guardar metrados”.', '. Revise e toque em “Guardar metrados”.'), { type: 'success', duration: 7000 });
+  }
+  window.mtProcessar = function () { mtAplicar(mtParseRows(parseTSV(document.getElementById('mtTexto').value)), 'Excel'); };
+  function carregarXLSX() {
+    return new Promise(function (res, rej) {
+      if (window.XLSX) return res(window.XLSX);
+      var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = function () { res(window.XLSX); }; s.onerror = function () { rej(new Error('xlsx')); }; document.head.appendChild(s);
+    });
+  }
+  window.mtArquivo = async function (inp) {
+    var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    try {
+      var X = await carregarXLSX(), buf = await f.arrayBuffer(), wb = X.read(buf, { type: 'array' }), melhor = { itens: [], total: 0 };
+      wb.SheetNames.forEach(function (n) {
+        var r = mtParseRows(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }));
+        if (r.itens.length > melhor.itens.length) melhor = r;
+      });
+      mtAplicar(melhor, f.name);
+    } catch (e) { window.skipUI.toast(LL('No se pudo leer el archivo (se necesita internet para cargar el lector de Excel). Puede copiar y pegar las filas.', 'Não foi possível ler o arquivo (precisa de internet para carregar o leitor de Excel). Você pode copiar e colar as linhas.'), { type: 'error', duration: 8000 }); }
+  };
+  window.mtRenderTab = function () {
+    var el = document.getElementById('mtTab'); if (!el) return;
+    var q = norm(document.getElementById('mtBusca').value || ''), n = 0, h = '';
+    mt.itens.forEach(function (it, i) {
+      if (q && norm(it.cod + ' ' + it.ruta + ' ' + it.desc).indexOf(q) === -1) return;
+      if (++n > 250) return;
+      h += '<tr><td class="mono text-xs" style="white-space:nowrap">' + esc(it.cod) + '</td>' +
+        '<td class="text-xs">' + (it.ruta ? '<span class="muted">' + esc(it.ruta) + ' › </span>' : '') + '<b>' + esc(it.desc) + '</b></td>' +
+        '<td><input class="input" style="width:64px" value="' + esc(it.un) + '" onchange="mtEd(' + i + ',\'un\',this.value)"></td>' +
+        '<td><input class="input" type="number" step="any" min="0" style="width:110px" value="' + (it.qtd || '') + '" oninput="mtEd(' + i + ',\'qtd\',this.value)"></td>' +
+        '<td><input class="input" type="number" step="any" min="0" style="width:90px" value="' + (it.pu || '') + '" oninput="mtEd(' + i + ',\'pu\',this.value)"></td>' +
+        '<td><button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="mtDel(' + i + ')">✕</button></td></tr>';
+    });
+    el.innerHTML = mt.itens.length ? '<table style="width:100%;border-collapse:collapse"><thead><tr class="text-xs muted" style="text-align:left"><th>Cod.</th><th>' + LL('Partida', 'Partida') + '</th><th>UNID</th><th>' + LL('Metrado', 'Metrado') + '</th><th>P.U.</th><th></th></tr></thead><tbody>' + h + '</tbody></table>' +
+      (n > 250 ? '<p class="text-xs muted" style="padding:8px">' + LL('Mostrando 250 de ' + n + '. Use el buscador.', 'Mostrando 250 de ' + n + '. Use a busca.') + '</p>' : '') : '<p class="muted text-sm" style="padding:12px">—</p>';
+  };
+  window.mtEd = function (i, f, v) { var it = mt.itens[i]; if (!it) return; it[f] = (f === 'qtd' || f === 'pu') ? (Number(v) || 0) : (f === 'un' ? unidNorm(v) : v); mt.dirty = true; mtResumo(); };
+  window.mtDel = function (i) { mt.itens.splice(i, 1); mt.dirty = true; mtRenderTab(); mtResumo(); };
+  window.mtAddLinha = function () {
+    var cod = prompt(LL('Código de la partida (ej. 1.3.1.2.1.1):', 'Código da partida (ex.: 1.3.1.2.1.1):')); if (!cod) return;
+    var desc = prompt(LL('Descripción:', 'Descrição:')); if (!desc) return;
+    mt.itens.push({ cod: cod.trim(), desc: desc.trim(), ruta: '', un: 'm³', qtd: 0 }); mt.dirty = true;
+    document.getElementById('mtBusca').value = cod.trim(); mtRenderTab(); mtResumo();
+  };
+  window.mtSalvar = async function () {
+    if (!mt.obraId) return;
+    var cods = {}, dup = null;
+    mt.itens.forEach(function (it) { if (cods[it.cod]) dup = it.cod; cods[it.cod] = 1; });
+    if (dup) { window.skipUI.toast(LL('Código repetido: ', 'Código repetido: ') + dup, { type: 'error', duration: 6000 }); return; }
+    var o = db.projetos.filter(function (x) { return x.id === mt.obraId; })[0] || {};
+    var ex = metradoDe(mt.obraId);
+    var doc = { id: mt.obraId, projetoId: mt.obraId, projetoNome: o.nome || '', itens: mt.itens.map(function (x) { return { cod: x.cod, desc: x.desc, ruta: x.ruta || '', un: x.un || '', qtd: Number(x.qtd) || 0, pu: Number(x.pu) || 0 }; }) };
+    if (ex && ex.dash) doc.dash = ex.dash;
+    var r = await gravar('metrados', doc, ex ? (Number(ex.rev) || 0) : undefined);
+    if (r) { mt.dirty = false; mt.sig = ''; renderMetrados(); window.skipUI.toast(LL('Metrados guardados.', 'Metrados salvos.'), { type: 'success' }); }
+  };
+  window.mtLimpar = async function () {
+    if (!mt.obraId) return;
+    if (!confirm(LL('¿Vaciar los metrados contratados de este proyecto?', 'Esvaziar os metrados contratados deste projeto?'))) return;
+    var ex = metradoDe(mt.obraId);
+    if (ex) { var ok = await remover('metrados', mt.obraId, Number(ex.rev) || 0); if (!ok) return; }
+    mt.itens = []; mt.dirty = false; mt.sig = ''; renderMetrados();
+  };
+
+
+  function projForm() { var s = document.getElementById('fProjeto'); return s ? s.value : ''; }
+  function itemVinc(a) { return a && a.itemCod ? itemPorCod(projForm(), a.itemCod) : null; }
+  function opcoesAtiv(a) {                       // lista suspensa: partidas do contrato (agrupadas) + "Otras actividades"
+    var its = (metradoDe(projForm()) || {}).itens || [], grupos = [], mapa = {};
+    its.forEach(function (it) { var g = it.ruta || '—'; if (!mapa[g]) { mapa[g] = []; grupos.push(g); } mapa[g].push(it); });
+    var sel = a.outra ? '__outra' : (a.itemCod || '');
+    return '<option value=""' + (sel === '' ? ' selected' : '') + '>' + LL('— Seleccione la actividad —', '— Selecione a atividade —') + '</option>' +
+      grupos.map(function (g) {
+        return '<optgroup label="' + esc(g) + '">' + mapa[g].map(function (it) {
+          return '<option value="' + esc(it.cod) + '"' + (sel === it.cod ? ' selected' : '') + '>' + esc(it.cod + ' · ' + it.desc + (it.un ? ' (' + it.un + ')' : '')) + '</option>';
+        }).join('') + '</optgroup>';
+      }).join('') +
+      '<option value="__outra"' + (sel === '__outra' ? ' selected' : '') + '>' + LL('Otras actividades…', 'Outras atividades…') + '</option>';
+  }
+  function hintAtiv(a) {
+    var it = itemVinc(a); if (!it) return '';
+    var adm = sessao && sessao.papel === 'admin';
+    return '📑 ' + LL('Partida del contrato ', 'Partida do contrato ') + esc(it.cod) + (adm ? ' · ' + LL('contratado: ', 'contratado: ') + fmtN(it.qtd) + ' ' + esc(it.un) : '') + ' · ' + LL('el % se calcula sobre el contrato', 'o % é calculado sobre o contrato');
+  }
+  function recalcPctAtiv(i) {                    // % do dia / acumulado a partir do metrado contratado
+    var a = editAtiv[i], it = itemVinc(a); if (!a || !it || !(it.qtd > 0)) return;
+    a.pctDia = pctSobre(a.qtdDia, it.qtd); a.pctAcum = pctSobre(a.qtdAcum, it.qtd);
+    ['pctDia', 'pctAcum'].forEach(function (f) {
+      var inp = document.querySelector('[data-k="ativ"][data-i="' + i + '"][data-f="' + f + '"]'); if (inp) inp.value = a[f] || '';
+    });
+  }
+  function aoEscolherAtiv(i, v) {                // v = código da partida | '__outra' | ''
+    var a = editAtiv[i]; if (!a) return;
+    if (v === '__outra') { a.outra = true; a.itemCod = ''; a.nome = ''; renderAtividades(); var nm = document.querySelector('[data-k="ativ"][data-i="' + i + '"][data-f="nome"]'); if (nm) try { nm.focus(); } catch (e) {} return; }
+    var it = v ? itemPorCod(projForm(), v) : null;
+    a.outra = false;
+    if (!it) { a.itemCod = ''; a.nome = ''; renderAtividades(); return; }
+    a.itemCod = it.cod; a.nome = itemNome(it); if (it.un) a.unidade = it.un;
+    renderAtividades(); recalcPctAtiv(i);
+  }
   function renderAtividades() {
     var el = document.getElementById('listaAtividades');
+    var temMetrado = !!((metradoDe(projForm()) || {}).itens || []).length;
+    editAtiv.forEach(function (a) {              // normaliza: vinculada a uma partida do contrato ou "outra atividade"
+      if (!temMetrado) return;
+      if (a.itemCod && !itemPorCod(projForm(), a.itemCod)) { a.itemCod = ''; a.outra = !!a.nome; }
+      if (!a.itemCod && a.nome) { var it0 = itemDeAtiv(projForm(), a); if (it0) { a.itemCod = it0.cod; a.outra = false; } else a.outra = true; }
+    });
     document.getElementById('vazioAtividades').classList.toggle('hide', editAtiv.length > 0);
     document.getElementById('btnAddAtivB').textContent = '＋ ' + LL('Agregar otra actividad', 'Adicionar outra atividade').replace(/^(.*)$/, function (s) { return editAtiv.length ? s : LL('Agregar actividad', 'Adicionar atividade'); });
     el.innerHTML = editAtiv.map(function (a, i) {
@@ -3071,18 +3344,23 @@ window.FIREBASE_CONFIG = {
           '<button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="rmEqAtiv(' + i + ',' + j + ')">✕</button></div>';
       }).join('');
       var totalH = fmtHM(a.equipos.reduce(function (s, e) { return s + minTotal(e); }, 0));
-      function campo(f, rotulo, max) {
-        return '<div class="field"><label>' + rotulo + '</label><input class="input" type="number" min="0"' + (max ? ' max="' + max + '"' : '') + ' step="any" data-k="ativ" data-i="' + i + '" data-f="' + f + '" value="' + (a[f] || '') + '"></div>';
+      var itV = itemVinc(a), trav = !!(itV && itV.qtd > 0);
+      function campo(f, rotulo, max, ro) {
+        return '<div class="field"><label>' + rotulo + '</label><input class="input" type="number" min="0"' + (max ? ' max="' + max + '"' : '') + ' step="any"' + (ro ? ' readonly title="' + LL('Calculado sobre el metrado contratado', 'Calculado sobre o metrado contratado') + '"' : '') + ' data-k="ativ" data-i="' + i + '" data-f="' + f + '" value="' + (a[f] || '') + '"></div>';
       }
       return '<div class="act-block">' +
         '<div class="row between items-center mb-2"><strong>' + t('atividade') + ' ' + (i + 1) + '</strong>' +
         '<button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="rmAtiv(' + i + ')">✕</button></div>' +
         '<div class="shell-grid cols-3 gap-2">' +
-        '<div class="field"><label>' + t('nome') + '</label><input class="input" data-k="ativ" data-i="' + i + '" data-f="nome" value="' + esc(a.nome) + '"></div>' +
+        '<div class="field"><label>' + t('nome') + '</label>' + (temMetrado
+          ? '<select class="input" data-k="ativ" data-i="' + i + '" data-f="sel">' + opcoesAtiv(a) + '</select>' +
+            (a.outra ? '<input class="input mt-1" data-k="ativ" data-i="' + i + '" data-f="nome" placeholder="' + LL('¿Qué actividad fue?', 'Qual foi a atividade?') + '" value="' + esc(a.nome) + '">' : '')
+          : '<input class="input" data-k="ativ" data-i="' + i + '" data-f="nome" value="' + esc(a.nome) + '">') + '</div>' +
         '<div class="field"><label>' + t('unidade') + '</label><select class="input" data-k="ativ" data-i="' + i + '" data-f="unidade">' +
-        UNIDADES.map(function (u) { return '<option' + (u === a.unidade ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></div>' +
-        campo('qtdDia', t('qtdDia')) + campo('pctDia', t('pctDia'), 100) + campo('qtdAcum', t('qtdAcum')) + campo('pctAcum', t('pctAcum'), 100) +
+        (UNIDADES.indexOf(a.unidade) === -1 && a.unidade ? [a.unidade] : []).concat(UNIDADES).map(function (u) { return '<option' + (u === a.unidade ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></div>' +
+        campo('qtdDia', t('qtdDia')) + campo('pctDia', t('pctDia'), 100, trav) + campo('qtdAcum', t('qtdAcum')) + campo('pctAcum', t('pctAcum'), 100, trav) +
         '</div>' +
+        '<p class="text-xs muted mt-1" id="hint-' + i + '">' + hintAtiv(a) + '</p>' +
         '<div class="mt-3"><div class="row between items-center mb-1"><span class="text-sm font-semibold">' + t('equipos') + '</span><span class="badge" data-variant="secondary" id="totH-' + i + '">' + totalH + '</span></div>' +
         '<div class="stack gap-2">' + eqs + '</div>' +
         '<div class="row gap-2 mt-2"><button type="button" class="btn" data-variant="outline" data-size="sm" onclick="addEqAtiv(' + i + ')">' + t('addEq') + '</button>' +
@@ -3091,7 +3369,7 @@ window.FIREBASE_CONFIG = {
     }).join('');
   }
   window.addAtividade = function () {
-    editAtiv.push({ nome: '', unidade: 'm³', qtdDia: 0, pctDia: 0, qtdAcum: 0, pctAcum: 0, equipos: [] });
+    editAtiv.push({ nome: '', unidade: 'm³', qtdDia: 0, pctDia: 0, qtdAcum: 0, pctAcum: 0, itemCod: '', outra: false, equipos: [] });
     renderAtividades(); window.atualizarPreview();
     var blocos = document.querySelectorAll('#listaAtividades .act-block'), ult = blocos[blocos.length - 1];
     if (ult && editAtiv.length > 1) {              // leva direto à atividade nova (sem precisar subir/descer)
@@ -3179,7 +3457,11 @@ window.FIREBASE_CONFIG = {
           var tot = document.getElementById('totH-' + i);
           if (tot) tot.textContent = fmtHM(a.equipos.reduce(function (s, x) { return s + minTotal(x); }, 0));
         }
-      } else a[f] = val;
+      } else if (f === 'sel') { aoEscolherAtiv(i, String(el.value)); return; }
+      else {
+        a[f] = val;
+        if (f === 'qtdDia' || f === 'qtdAcum') recalcPctAtiv(i);
+      }
     } else if (k === 'eq') { if (equipoGeral[i]) equipoGeral[i][f] = val; atualizarTotais(); }
     else if (k === 'mo') { if (mo[i]) mo[i][f] = val; atualizarTotais(); }
   }
@@ -3209,12 +3491,17 @@ window.FIREBASE_CONFIG = {
       var nome = String(a.nome || '').trim();
       var vazia = !nome && !Number(a.qtdDia) && !Number(a.pctDia) && !Number(a.qtdAcum) && !Number(a.pctAcum) && !eqs.length;
       if (vazia) return;
-      ativs.push({
+      var itC = a.itemCod ? itemPorCod(document.getElementById('fProjeto').value, a.itemCod) : null, o = {
         nome: nome, unidade: a.unidade || 'm³',
         qtdDia: Number(a.qtdDia) || 0, pctDia: Number(a.pctDia) || 0,
         qtdAcum: Number(a.qtdAcum) || 0, pctAcum: Number(a.pctAcum) || 0,
         equipamentos: eqs
-      });
+      };
+      if (itC) {                                   // vinculada ao contrato: % sempre calculado sobre o metrado contratado
+        o.itemCod = itC.cod;
+        if (itC.qtd > 0) { o.pctDia = pctSobre(o.qtdDia, itC.qtd); o.pctAcum = pctSobre(o.qtdAcum, itC.qtd); }
+      }
+      ativs.push(o);
     });
     return {
       data: brParaISO(document.getElementById('fData').value),
@@ -3603,12 +3890,133 @@ window.FIREBASE_CONFIG = {
     arrs.forEach(function (x) { if (!x.nome) return; m[x.nome] = (m[x.nome] || 0) + (Number(x.qtd) || 0); });
     return Object.keys(m).map(function (k) { return { nome: k, qtd: m[k] }; }).sort(function (a, b) { return b.qtd - a.qtd || cmpTxt(a.nome, b.nome); });
   }
+
+  // =====================================================================
+  //  DASHBOARD PERSONALIZÁVEL (config por projeto, gravada junto dos metrados; só o admin edita)
+  // =====================================================================
+  var SECOES = [['charla', 'Charla de seguridad', 'Palestra de segurança'], ['clima', 'Clima', 'Clima'], ['kpi', 'Resumen del día (Reportes, Actividades, Personal, Equipos)', 'Resumo do dia (Relatórios, Atividades, Pessoal, Equipamentos)'],
+    ['prod', 'Producción diaria (cantidades de hoy)', 'Produção diária (quantidades de hoje)'], ['tambem', 'También hoy (actividades sin cantidad)', 'Também hoje (atividades sem quantidade)'],
+    ['avance', 'Avance realizado (gráficos de pizza)', 'Avanço realizado (gráficos de pizza)'], ['semana', 'Personal por día', 'Pessoal por dia'],
+    ['pessoal', 'Personal (por cargo)', 'Pessoal (por cargo)'], ['equipos', 'Equipos', 'Equipamentos'], ['obs', 'Observaciones', 'Observações']];
+  var dashCfgPid = null;
+  var dashCfgLocal = null;                       // {pid, cfg} edição ainda não gravada (pré-visualização)
+  function cfgPadrao() { return { sec: {}, donuts: { modo: 'auto', sel: [] } }; }
+  function cfgSalva(pid) {
+    var d = metradoDe(pid), c = (d && d.dash) || {}, o = cfgPadrao();
+    o.sec = Object.assign({}, c.sec || {}); o.donuts.modo = (c.donuts && c.donuts.modo) === 'custom' ? 'custom' : 'auto'; o.donuts.sel = ((c.donuts && c.donuts.sel) || []).slice();
+    return o;
+  }
+  function cfgEfetiva(pid) { return (dashCfgLocal && dashCfgLocal.pid === pid) ? dashCfgLocal.cfg : cfgSalva(pid); }
+  function cfgEdit() { var pid = dashModelo && dashModelo.projetoId; if (!dashCfgLocal || dashCfgLocal.pid !== pid) dashCfgLocal = { pid: pid, cfg: cfgSalva(pid) }; return dashCfgLocal.cfg; }
+  function gruposDe(pid) {                       // todos os grupos (níveis da hierarquia do contrato) com itens
+    var its = (metradoDe(pid) || {}).itens || [], vistos = {}, out = [];
+    its.forEach(function (it) {
+      var partes = it.ruta ? it.ruta.split(' › ') : [];
+      for (var k = 1; k <= partes.length; k++) { var g = partes.slice(0, k).join(' › '); if (!vistos[g]) { vistos[g] = 1; out.push({ g: g, nivel: k }); } }
+    });
+    return out;
+  }
+  function itensDoGrupo(pid, g) { return ((metradoDe(pid) || {}).itens || []).filter(function (it) { return it.ruta === g || (it.ruta || '').indexOf(g + ' › ') === 0; }); }
+  function grupoNome(g) { var p = g.split(' › '), r = [p[0]]; if (p.length > 1) r.push(p[p.length - 1]); return r.join(' – '); }
+  function acumItens(pid, fil, data) {           // quantidade acumulada por partida até a data (maior entre o último acumulado informado e a soma dos dias)
+    var mp = {};
+    fil.filter(function (i) { return i.data <= data; }).sort(function (a, b) { return String(a.data).localeCompare(String(b.data)) || String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')); }).forEach(function (i) {
+      (i.atividades || []).forEach(function (a) {
+        var it = itemDeAtiv(pid, a); if (!it) return;
+        var r = mp[it.cod] || (mp[it.cod] = { dia: 0, ult: 0 });
+        r.dia += Number(a.qtdDia) || 0; if (Number(a.qtdAcum) > 0) r.ult = Number(a.qtdAcum);
+      });
+    });
+    Object.keys(mp).forEach(function (k) { mp[k] = Math.max(mp[k].dia, mp[k].ult); });
+    return mp;
+  }
+  function donutsCustom(pid, fil, data, sel) {
+    var ac = acumItens(pid, fil, data), out = [];
+    (sel || []).forEach(function (s) {
+      if (s.t === 'i') {
+        var it = itemPorCod(pid, s.c); if (!it || !(it.qtd > 0)) return;
+        out.push({ nome: itemNome(it), pct: pctSobre(ac[it.cod] || 0, it.qtd), tipo: 'i' });
+      } else {
+        var its = itensDoGrupo(pid, s.c).filter(function (x) { return x.qtd > 0; }); if (!its.length) return;
+        var pesos = its.every(function (x) { return x.pu > 0; });           // ponderado por valor (qtd × P.U.) quando todos têm P.U.; senão, peso igual
+        var num = 0, den = 0;
+        its.forEach(function (x) { var w = pesos ? x.qtd * x.pu : 1, f = Math.min(1, (ac[x.cod] || 0) / x.qtd); num += w * f; den += w; });
+        out.push({ nome: grupoNome(s.c), pct: +(den ? num / den * 100 : 0).toFixed(2), tipo: 'g', n: its.length });
+      }
+    });
+    return out;
+  }
+  function ehAdminSessao() { return !!(sessao && sessao.papel === 'admin'); }
+  window.dashCfgAbrir = function () {
+    var box = document.getElementById('dashCfg'); if (!box) return;
+    box.classList.toggle('hide'); if (!box.classList.contains('hide')) { dashCfgPid = dashModelo && dashModelo.projetoId; renderDashCfg(); }
+  };
+  function renderDashCfg() {
+    var box = document.getElementById('dashCfg'); if (!box || box.classList.contains('hide')) return;
+    if (!dashModelo) { box.innerHTML = '<p class="muted text-sm">—</p>'; return; }
+    var pid = dashModelo.projetoId, cfg = cfgEfetiva(pid), temItens = (((metradoDe(pid) || {}).itens) || []).length > 0;
+    var h = '<header><h3>⚙️ ' + LL('Personalizar dashboard', 'Personalizar dashboard') + ' <span class="badge" data-variant="secondary">' + esc(dashModelo.projeto || '') + '</span></h3>' +
+      '<p class="muted text-xs">' + LL('Marque lo que debe aparecer. La vista se reorganiza al instante; pulse “Guardar” para que quede así para todo el proyecto.', 'Marque o que deve aparecer. A tela se reorganiza na hora; toque em “Salvar” para valer para todo o projeto.') + '</p></header><section>' +
+      '<div class="text-sm font-semibold mb-1">' + LL('Secciones visibles', 'Seções visíveis') + '</div><div class="perm-grid mb-3">' +
+      SECOES.map(function (s) { return '<label class="text-sm"><input type="checkbox"' + (cfg.sec[s[0]] !== false ? ' checked' : '') + ' onchange="dcSec(\'' + s[0] + '\',this.checked)"> ' + LL(s[1], s[2]) + '</label>'; }).join('') + '</div>' +
+      '<div class="text-sm font-semibold mb-1">' + LL('Gráficos de pizza (Avance realizado)', 'Gráficos de pizza (Avanço realizado)') + '</div>' +
+      '<div class="row gap-3 mb-2" style="flex-wrap:wrap"><label class="text-sm"><input type="radio" name="dcModo" value="auto"' + (cfg.donuts.modo === 'auto' ? ' checked' : '') + ' onchange="dcModo(\'auto\')"> ' + LL('Automático (actividades del día)', 'Automático (atividades do dia)') + '</label>' +
+      '<label class="text-sm"><input type="radio" name="dcModo" value="custom"' + (cfg.donuts.modo === 'custom' ? ' checked' : '') + ' onchange="dcModo(\'custom\')"> ' + LL('Personalizado (elijo actividades o grupos)', 'Personalizado (escolho atividades ou grupos)') + '</label></div>' +
+      '<div id="dcCustom" class="' + (cfg.donuts.modo === 'custom' ? '' : 'hide') + '">' +
+      (temItens ? '<div id="dcSel" class="row gap-2 mb-2" style="flex-wrap:wrap"></div><input class="input mb-2" id="dcBusca" placeholder="' + LL('Buscar actividad o grupo…', 'Buscar atividade ou grupo…') + '" oninput="dcLista()"><div id="dcLista" style="max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius);padding:8px"></div>'
+        : '<p class="text-sm muted">' + LL('Este proyecto aún no tiene metrados registrados (Admin → Metrados contratados).', 'Este projeto ainda não tem metrados cadastrados (Admin → Metrados contratados).') + '</p>') + '</div>' +
+      '<div class="row gap-2 mt-3" style="flex-wrap:wrap"><button type="button" class="btn" data-size="sm" onclick="dcSalvar()">💾 ' + LL('Guardar para este proyecto', 'Salvar para este projeto') + '</button>' +
+      '<button type="button" class="btn" data-variant="outline" data-size="sm" onclick="dcReset()">↩️ ' + LL('Restablecer', 'Restaurar padrão') + '</button></div></section>';
+    box.innerHTML = h; dcLista();
+  }
+  window.dcLista = function () {
+    var lista = document.getElementById('dcLista'), selEl = document.getElementById('dcSel'); if (!selEl || !dashModelo) return;
+    var pid = dashModelo.projetoId, cfg = cfgEfetiva(pid), q = norm((document.getElementById('dcBusca') || {}).value || '');
+    var marcado = function (t, c) { return cfg.donuts.sel.some(function (s) { return s.t === t && s.c === c; }); };
+    selEl.innerHTML = cfg.donuts.sel.length ? cfg.donuts.sel.map(function (s, k) {
+      var nome = s.t === 'g' ? '🗂️ ' + grupoNome(s.c) : (itemPorCod(pid, s.c) ? itemNome(itemPorCod(pid, s.c)) : s.c);
+      return '<span class="badge" data-variant="secondary">' + (k + 1) + '. ' + esc(nome) + ' <a href="#" style="margin-left:4px;text-decoration:none" onclick="dcPick(\'' + s.t + '\',\'' + esc(s.c).replace(/'/g, "\\'") + '\',false);return false;">✕</a></span>';
+    }).join('') : '<span class="text-xs muted">' + LL('Ninguno seleccionado: el gráfico quedará vacío.', 'Nenhum selecionado: o gráfico ficará vazio.') + '</span>';
+    var gs = gruposDe(pid).filter(function (x) { return !q || norm(x.g).indexOf(q) !== -1; }).slice(0, 120);
+    var its = (((metradoDe(pid) || {}).itens) || []).filter(function (x) { return !q || norm(x.cod + ' ' + x.ruta + ' ' + x.desc).indexOf(q) !== -1; }).slice(0, 150);
+    var cb = function (tp, c, txt, pad) { return '<label class="text-sm" style="display:block;padding:2px 0 2px ' + pad + 'px"><input type="checkbox"' + (marcado(tp, c) ? ' checked' : '') + ' onchange="dcPick(\'' + tp + '\',\'' + esc(c).replace(/'/g, "\\'") + '\',this.checked)"> ' + txt + '</label>'; };
+    lista.innerHTML = '<div class="text-xs font-semibold muted">' + LL('GRUPOS (suman varias actividades; ponderado por valor si hay P.U.)', 'GRUPOS (somam várias atividades; ponderado por valor se houver P.U.)') + '</div>' +
+      (gs.map(function (x) { return cb('g', x.g, '🗂️ ' + esc(x.g.split(' › ').pop()) + (x.nivel > 1 ? ' <span class="muted text-xs">(' + esc(x.g.split(' › ')[0]) + ')</span>' : ''), (x.nivel - 1) * 14); }).join('') || '<p class="text-xs muted">—</p>') +
+      '<div class="text-xs font-semibold muted" style="margin-top:8px">' + LL('ACTIVIDADES', 'ATIVIDADES') + '</div>' +
+      (its.map(function (x) { return cb('i', x.cod, '<span class="mono text-xs">' + esc(x.cod) + '</span> ' + esc(x.desc) + (x.ruta ? ' <span class="muted text-xs">(' + esc(x.ruta.split(' › ').pop()) + ')</span>' : ''), 0); }).join('') || '<p class="text-xs muted">—</p>');
+  };
+  function dcAtualizar() { renderDash(); }
+  window.dcSec = function (k, v) { cfgEdit().sec[k] = !!v; dcAtualizar(); };
+  window.dcModo = function (m) { cfgEdit().donuts.modo = m; var c = document.getElementById('dcCustom'); if (c) c.classList.toggle('hide', m !== 'custom'); dcAtualizar(); };
+  window.dcPick = function (tp, cod, on) {
+    var sel = cfgEdit().donuts.sel, idx = -1;
+    sel.forEach(function (s, k) { if (s.t === tp && s.c === cod) idx = k; });
+    if (on && idx < 0) sel.push({ t: tp, c: cod }); if (!on && idx >= 0) sel.splice(idx, 1);
+    window.dcLista(); dcAtualizar();
+  };
+  window.dcReset = function () { var pid = dashModelo && dashModelo.projetoId; if (!pid) return; dashCfgLocal = { pid: pid, cfg: cfgPadrao() }; renderDashCfg(); dcAtualizar(); };
+  window.dcSalvar = async function () {
+    if (!dashModelo || !ehAdminSessao()) return;
+    var pid = dashModelo.projetoId, ex = metradoDe(pid), cfg = cfgEfetiva(pid);
+    var pr = db.projetos.filter(function (x) { return x.id === pid; })[0] || {};
+    var doc = { id: pid, projetoId: pid, projetoNome: pr.nome || dashModelo.projeto || '', itens: ex ? (ex.itens || []) : [], dash: clone(cfg) };
+    var r = await gravar('metrados', doc, ex ? (Number(ex.rev) || 0) : undefined);
+    if (r) { dashCfgLocal = null; window.skipUI.toast(LL('Dashboard guardado para este proyecto.', 'Dashboard salvo para este projeto.'), { type: 'success' }); renderDashCfg(); renderDash(); }
+  };
+
   function modeloDash(fil, data, contr) {
     var hoje = fil.filter(function (i) { return i.data === data; });
     var datas = uniq(fil.map(function (i) { return i.data; })).sort().reverse();
     var prevData = datas.filter(function (d) { return d < data; })[0] || '';
     var prev = prevData ? fil.filter(function (i) { return i.data === prevData; }) : [];
-    var ativ = []; hoje.forEach(function (i) { (i.atividades || []).forEach(function (a) { if (a.nome) ativ.push(a); }); });
+    var ativ = []; hoje.forEach(function (i) {
+      (i.atividades || []).forEach(function (a) {
+        if (!a.nome) return;
+        var it = itemDeAtiv(i.projetoId, a);       // metrado contratado (admin) → % sobre o contrato
+        if (it && it.qtd > 0) { a = Object.assign({}, a, { pctDia: pctSobre(a.qtdDia, it.qtd), pctAcum: pctSobre(a.qtdAcum, it.qtd), base: true }); }
+        ativ.push(a);
+      });
+    });
     var contrs = contr !== 'todos' ? [contr] : uniq([].concat.apply([], hoje.map(contrsDeInf)));
     var seg = uniq(hoje.map(function (i) { return i.seguranca; })), oc = uniq(hoje.map(function (i) { return i.ocorrencias; })), px = uniq(hoje.map(function (i) { return i.proximos; }));
     var segunda = segundaDe(data), semana = [];
@@ -3617,13 +4025,18 @@ window.FIREBASE_CONFIG = {
       semana.push({ data: d, tem: dia.length > 0, pers: statsDe(dia).pers });
     }
     return {
-      data: data, projeto: (hoje[0] || {}).projeto || '', obra: (hoje[0] || {}).obra || '', contratistas: contrs,
+      projetoId: (hoje[0] || {}).projetoId || '', data: data, projeto: (hoje[0] || {}).projeto || '', obra: (hoje[0] || {}).obra || '', contratistas: contrs,
       stats: statsDe(hoje), prevData: prevData, prev: prevData ? statsDe(prev) : null,
       ativ: ativ, cargos: agrupar([].concat.apply([], hoje.map(function (i) { return i.manoObra || []; }))),
       equipos: agrupar([].concat.apply([], hoje.map(function (i) { return i.equipos || []; }))),
       climaM: uniq(hoje.map(function (i) { return i.clima && i.clima.manha; })).join(' / '), climaT: uniq(hoje.map(function (i) { return i.clima && i.clima.tarde; })).join(' / '),
       seguranca: seg.join(' · '), ocorrencias: oc.join('\n'), proximos: px.join('\n'), semana: semana
     };
+  }
+  function completarModelo(m, fil) {
+    m.cfg = cfgEfetiva(m.projetoId);
+    m.donutsSel = m.cfg.donuts.modo === 'custom' ? donutsCustom(m.projetoId, fil, m.data, m.cfg.donuts.sel) : null;
+    return m;
   }
 
   var DCOR = ['#0a8fc2', '#08a010', '#f5b800', '#003DAD', '#e05a2b', '#7a4bd1'];
@@ -3653,44 +4066,52 @@ window.FIREBASE_CONFIG = {
     // cabeçalho
     h += '<div class="d-head"><div class="d-brand"><img src="alupar_branco.png" alt="Alupar" onerror="this.style.display=\'none\'"><div><div class="d-kick">' + LL('Reporte diario de obra', 'Relatório diário de obra') + ' · ' + esc(m.projeto) + (m.contratistas.length ? ' · ' + LL('Contratista', 'Empreiteira') + ': ' + esc(m.contratistas.join(', ')) : '') + '</div><div class="d-obra">' + esc(m.obra) + '</div></div></div>' +
       '<div class="d-pills"><div class="d-pill"><small>' + LL('Fecha', 'Data') + '</small><span>' + diaSemana(m.data) + ' ' + fmtData(m.data) + '</span></div><div class="d-pill"><small>Obra</small><span>' + esc(m.obra) + '</span></div></div></div>';
+    var S = function (k) { return ((m.cfg && m.cfg.sec) || {})[k] !== false; };
     // charla + clima
-    h += '<div class="d-row d-r2"><div class="d-card d-ok"><div class="d-lab">🦺 ' + LL('Charla de seguridad', 'Palestra de segurança') + '</div><div class="d-big">' + (m.seguranca ? esc(m.seguranca) : '—') + '</div></div>' +
-      '<div class="d-card d-sky" style="display:flex;gap:30px;flex-wrap:wrap"><div><div class="d-lab" style="color:#5b6577">' + LL('Mañana', 'Manhã') + '</div><div class="d-big">' + (m.climaM ? esc(m.climaM) : '—') + '</div></div><div><div class="d-lab" style="color:#5b6577">' + LL('Tarde', 'Tarde') + '</div><div class="d-big">' + (m.climaT ? esc(m.climaT) : '—') + '</div></div></div></div>';
+    var cCharla = '<div class="d-card d-ok"><div class="d-lab">🦺 ' + LL('Charla de seguridad', 'Palestra de segurança') + '</div><div class="d-big">' + (m.seguranca ? esc(m.seguranca) : '—') + '</div></div>';
+    var cClima = '<div class="d-card d-sky" style="display:flex;gap:30px;flex-wrap:wrap"><div><div class="d-lab" style="color:#5b6577">' + LL('Mañana', 'Manhã') + '</div><div class="d-big">' + (m.climaM ? esc(m.climaM) : '—') + '</div></div><div><div class="d-lab" style="color:#5b6577">' + LL('Tarde', 'Tarde') + '</div><div class="d-big">' + (m.climaT ? esc(m.climaT) : '—') + '</div></div></div>';
+    if (S('charla') || S('clima')) h += '<div class="d-row d-r2' + (S('charla') && S('clima') ? '' : ' d-c1') + '">' + (S('charla') ? cCharla : '') + (S('clima') ? cClima : '') + '</div>';
     // resumo
-    h += '<div class="d-row d-r3"><div class="d-sum"><small>' + LL('RESUMEN DEL DÍA', 'RESUMO DO DIA') + '</small><b>' + diaSemana(m.data) + ' ' + fmtData(m.data) + '</b></div>' +
+    if (S('kpi')) h += '<div class="d-row d-r3"><div class="d-sum"><small>' + LL('RESUMEN DEL DÍA', 'RESUMO DO DIA') + '</small><b>' + diaSemana(m.data) + ' ' + fmtData(m.data) + '</b></div>' +
       kpi('📋', LL('Reportes', 'Relatórios'), m.stats.rep, m.prev && m.prev.rep) + kpi('✅', LL('Actividades', 'Atividades'), m.stats.ativ, m.prev && m.prev.ativ) +
       kpi('👷', LL('Personal', 'Pessoal'), m.stats.pers, m.prev && m.prev.pers) + kpi('🚜', LL('Equipos', 'Equipamentos'), m.stats.eq, m.prev && m.prev.eq) + '</div>';
     // produção
     var prod = [], tambem = [];
     m.ativ.forEach(function (a, k) { ((Number(a.qtdDia) > 0 || Number(a.pctDia) > 0) ? prod : tambem).push({ a: a, n: k + 1 }); });
     var colP = '<div class="d-card"><div class="d-tit">' + LL('Hoy · producción diaria', 'Hoje · produção diária') + '</div>' +
-      (prod.length ? prod.map(function (x) {
+      (!S('prod') ? '' : prod.length ? prod.map(function (x) {
         var a = x.a, eq = (a.equipamentos || a.equipos || []).filter(function (e) { return e.nome; }).map(function (e) { return esc(e.nome) + (minTotal(e) ? ' ' + fmtHM(minTotal(e)) : ''); }).join(' | ');
         return '<div class="d-act"><h4><b>' + x.n + '.</b> ' + esc(a.nome) + '</h4><div class="d-qty"><div class="v">' + fmtN(a.qtdDia) + '<small>' + esc(a.unidade || '') + '</small></div>' + (Number(a.pctDia) ? '<span class="d-pc">' + fmtN(a.pctDia) + ' %</span>' : '') + '</div>' +
           ((Number(a.qtdAcum) || Number(a.pctAcum)) ? '<div class="d-acum"><span>' + LL('Acumulado', 'Acumulado') + ' ' + fmtN(a.qtdAcum) + ' ' + esc(a.unidade || '') + '</span><b>' + (Number(a.pctAcum) ? fmtN(a.pctAcum) + ' %' : '') + '</b></div>' + (Number(a.pctAcum) ? '<div class="d-bar"><i style="width:' + Math.min(100, Number(a.pctAcum)) + '%"></i></div>' : '') : '') +
           (eq ? '<div class="d-eq">🚜 ' + eq + '</div>' : '') + '</div>';
       }).join('') : '<p style="color:#5b6577">' + LL('Sin cantidades reportadas hoy.', 'Sem quantidades reportadas hoje.') + '</p>') +
-      (tambem.length ? '<div class="d-lab" style="margin:10px 0 6px">✔ ' + LL('TAMBIÉN HOY', 'TAMBÉM HOJE') + '</div><div class="d-also">' + tambem.map(function (x) { return '<div><b>' + x.n + '.</b> ' + esc(x.a.nome) + '</div>'; }).join('') + '</div>' : '') + '</div>';
+      (S('tambem') && tambem.length ? '<div class="d-lab" style="margin:10px 0 6px">✔ ' + LL('TAMBIÉN HOY', 'TAMBÉM HOJE') + '</div><div class="d-also">' + tambem.map(function (x) { return '<div><b>' + x.n + '.</b> ' + esc(x.a.nome) + '</div>'; }).join('') + '</div>' : '') + '</div>';
     // avanço
-    var don = m.ativ.filter(function (a) { return Number(a.pctAcum) > 0; }).slice(0, 6);
+    var don = (m.donutsSel ? m.donutsSel : m.ativ.filter(function (a) { return Number(a.pctAcum) > 0; }).map(function (a) { return { nome: a.nome, pct: a.pctAcum }; })).slice(0, 12);
     var maxP = Math.max.apply(null, m.semana.map(function (d) { return d.pers; }).concat([1]));
-    var colA = '<div class="d-card"><div class="d-tit">' + LL('Avance realizado', 'Avanço realizado') + '</div><div style="color:#5b6577;font-size:12px;margin:-4px 0 8px">% ' + LL('acumulado al', 'acumulado em') + ' ' + fmtData(m.data) + '</div>' +
-      (don.length ? '<div class="d-donuts">' + don.map(function (a, k) { return '<div>' + donut(a.pctAcum, DCOR[k % DCOR.length], fmtN(a.pctAcum) + '%') + '<div class="nm">' + esc(a.nome) + '</div></div>'; }).join('') + '</div>' : '<p style="color:#5b6577">' + LL('Sin avance acumulado reportado.', 'Sem avanço acumulado reportado.') + '</p>') +
-      '<div class="d-tit" style="margin-top:14px">' + LL('Personal por día', 'Pessoal por dia') + ' <span style="font-weight:500;text-transform:none;color:#5b6577;font-size:12px">· ' + LL('semana del', 'semana de') + ' ' + curto(m.semana[0].data) + ' ' + LL('al', 'a') + ' ' + curto(m.semana[6].data) + '</span></div>' +
+    var avHtml = '<div class="d-tit">' + LL('Avance realizado', 'Avanço realizado') + '</div><div style="color:#5b6577;font-size:12px;margin:-4px 0 8px">% ' + LL('acumulado al', 'acumulado em') + ' ' + fmtData(m.data) + (m.ativ.some(function (a) { return a.base; }) ? ' · ' + LL('sobre metrado contratado', 'sobre metrado contratado') : '') + '</div>' +
+      (don.length ? '<div class="d-donuts">' + don.map(function (a, k) { return '<div>' + donut(a.pct, DCOR[k % DCOR.length], fmtN(a.pct) + '%') + '<div class="nm">' + esc(a.nome) + '</div></div>'; }).join('') + '</div>' : '<p style="color:#5b6577">' + (m.donutsSel ? LL('Sin actividades ni grupos seleccionados para el gráfico.', 'Nenhuma atividade ou grupo selecionado para o gráfico.') : LL('Sin avance acumulado reportado.', 'Sem avanço acumulado reportado.')) + '</p>');
+    var semHtml = '<div class="d-tit">' + LL('Personal por día', 'Pessoal por dia') + ' <span style="font-weight:500;text-transform:none;color:#5b6577;font-size:12px">· ' + LL('semana del', 'semana de') + ' ' + curto(m.semana[0].data) + ' ' + LL('al', 'a') + ' ' + curto(m.semana[6].data) + '</span></div>' +
       '<div class="d-week">' + m.semana.map(function (d) {
         return '<div class="d-day' + (d.data === m.data ? ' sel' : '') + '"><div class="val">' + (d.tem ? fmtN(d.pers) : '') + '</div><div class="col">' + (d.tem ? '<i style="height:' + Math.max(6, Math.round(100 * d.pers / maxP)) + '%"></i>' : '<span class="nd">' + LL('Sin dato', 'Sem dado') + '</span>') + '</div>' + diaSemana(d.data) + ' ' + d.data.slice(8, 10) + '</div>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>';
+    var colA = (S('avance') || S('semana')) ? '<div class="d-card">' + (S('avance') ? avHtml : '') + (S('semana') ? (S('avance') ? '<div style="height:14px"></div>' : '') + semHtml : '') + '</div>' : '';
     // pessoal + equipos
     var li = function (arr, cls) { return arr.map(function (x) { return '<div class="d-li ' + (cls || '') + '"><span>' + esc(x.nome) + '</span><b>' + fmtN(x.qtd) + '</b></div>'; }).join(''); };
     var totP = m.stats.pers, totE = m.stats.eq;
-    var colB = '<div><div class="d-card"><div class="d-tit">' + LL('Personal', 'Pessoal') + '</div><div class="d-mini">' + donutSeg(m.cargos, totP) + '<div><div class="t">' + fmtN(totP) + ' ' + (totP === 1 ? LL('persona', 'pessoa') : LL('personas', 'pessoas')) + '</div><div style="color:#5b6577">' + m.cargos.length + ' ' + (m.cargos.length === 1 ? LL('cargo', 'cargo') : LL('cargos', 'cargos')) + '</div></div></div>' +
-      (m.cargos.length ? '<div class="d-list">' + li(m.cargos) + '</div>' : '<p style="color:#5b6577">—</p>') + '</div>' +
-      '<div class="d-card" style="margin-top:10px"><div class="d-tit">' + LL('Equipos', 'Equipamentos') + '</div><div class="d-mini">' + donutSeg(m.equipos, totE) + '<div><div class="t">' + fmtN(totE) + ' ' + LL('usados hoy', 'usados hoje') + '</div><div style="color:#5b6577">' + m.equipos.length + ' ' + (m.equipos.length === 1 ? LL('tipo', 'tipo') : LL('tipos', 'tipos')) + '</div></div></div>' +
-      (m.equipos.length ? '<div class="d-list">' + li(m.equipos, 'eq') + '</div>' : '<p style="color:#5b6577">—</p>') + '</div></div>';
-    h += '<div class="d-row d-r4">' + colP + colA + colB + '</div>';
+    var cPes = '<div class="d-card"><div class="d-tit">' + LL('Personal', 'Pessoal') + '</div><div class="d-mini">' + donutSeg(m.cargos, totP) + '<div><div class="t">' + fmtN(totP) + ' ' + (totP === 1 ? LL('persona', 'pessoa') : LL('personas', 'pessoas')) + '</div><div style="color:#5b6577">' + m.cargos.length + ' ' + (m.cargos.length === 1 ? LL('cargo', 'cargo') : LL('cargos', 'cargos')) + '</div></div></div>' +
+      (m.cargos.length ? '<div class="d-list">' + li(m.cargos) + '</div>' : '<p style="color:#5b6577">—</p>') + '</div>';
+    var cEq = '<div class="d-card"><div class="d-tit">' + LL('Equipos', 'Equipamentos') + '</div><div class="d-mini">' + donutSeg(m.equipos, totE) + '<div><div class="t">' + fmtN(totE) + ' ' + LL('usados hoy', 'usados hoje') + '</div><div style="color:#5b6577">' + m.equipos.length + ' ' + (m.equipos.length === 1 ? LL('tipo', 'tipo') : LL('tipos', 'tipos')) + '</div></div></div>' +
+      (m.equipos.length ? '<div class="d-list">' + li(m.equipos, 'eq') + '</div>' : '<p style="color:#5b6577">—</p>') + '</div>';
+    var colB = (S('pessoal') || S('equipos')) ? '<div>' + (S('pessoal') ? cPes : '') + (S('equipos') ? (S('pessoal') ? '<div style="height:10px"></div>' : '') + cEq : '') + '</div>' : '';
+    if (!(S('prod') || S('tambem'))) colP = '';
+    var cols = [colP, colA, colB].filter(Boolean);
+    if (cols.length) h += '<div class="d-row d-r4 d-c' + cols.length + '">' + cols.join('') + '</div>';
     // observações
+    if (S('obs')) {
     var obs = [m.ocorrencias, m.proximos ? LL('Próximos pasos: ', 'Próximos passos: ') + m.proximos : ''].filter(Boolean).join('\n');
     h += '<div class="d-row"><div class="d-obs"><div class="tt">📝 ' + LL('OBSERVACIONES', 'OBSERVAÇÕES') + '</div><div class="tx">' + (obs ? esc(obs) : '✔ ' + LL('Sin observaciones ni ocurrencias en el reporte del día', 'Sem observações nem ocorrências no relatório do dia')) + '</div></div></div>';
+    }
     h += '<div class="d-foot"><span>Alupar Perú · ' + LL('Datos de los reportes diarios de obra', 'Dados dos relatórios diários de obra') + '</span><span>' + LL('Informe de Avance de Obra', 'Relatório de Avanço de Obra') + '</span></div>';
     return h;
   }
@@ -3700,6 +4121,7 @@ window.FIREBASE_CONFIG = {
     if (!root) return;
     document.getElementById('dlObra').textContent = 'Obra'; document.getElementById('dlContr').textContent = LL('Contratista', 'Empreiteira'); document.getElementById('dlData').textContent = LL('Fecha', 'Data');
     document.getElementById('btnDashBaixar').textContent = '⬇️ ' + LL('Descargar imagen', 'Baixar imagem');
+    document.getElementById('btnDashCopy').textContent = '📋 ' + LL('Copiar imagen', 'Copiar imagem');
     document.getElementById('btnDashShare').textContent = '📤 ' + LL('Compartir', 'Compartilhar');
     document.getElementById('dashSub').textContent = LL('Resumen visual de un día de obra.', 'Resumo visual de um dia de obra.');
     var todos = informesDoEscopo(), vazio = document.getElementById('dashVazio');
@@ -3727,7 +4149,9 @@ window.FIREBASE_CONFIG = {
       document.getElementById('dsData').innerHTML = datas.map(function (d) { return '<option value="' + d + '">' + diaSemana(d) + ' ' + fmtData(d) + '</option>'; }).join('');
       document.getElementById('dsObra').value = dashSel.obra; document.getElementById('dsContr').value = dashSel.contr; document.getElementById('dsData').value = dashSel.data;
     }
-    dashModelo = modeloDash(fil, dashSel.data, dashSel.contr);
+    dashModelo = completarModelo(modeloDash(fil, dashSel.data, dashSel.contr), fil);
+    var bt = document.getElementById('btnDashCfg'); if (bt) { bt.classList.toggle('hide', !ehAdminSessao()); bt.textContent = '⚙️ ' + LL('Personalizar', 'Personalizar'); }
+    if (dashCfgPid !== dashModelo.projetoId) { dashCfgPid = dashModelo.projetoId; renderDashCfg(); }
     root.classList.toggle('wide', root.parentNode.clientWidth >= 1000);
     root.innerHTML = dashHTML(dashModelo, false);
   }
@@ -3771,6 +4195,22 @@ window.FIREBASE_CONFIG = {
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArq();
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     } catch (e) { window.skipUI.toast(LL('No se pudo generar la imagen (se necesita internet).', 'Não foi possível gerar a imagem (precisa de internet).'), { type: 'error', duration: 6000 }); }
+  };
+  window.dashCopiar = async function () {
+    if (!dashModelo) return;
+    var T = window.skipUI.toast;
+    if (!(navigator.clipboard && window.ClipboardItem)) {
+      T(LL('Este navegador no permite copiar imágenes. Se descargará el archivo.', 'Este navegador não permite copiar imagens. O arquivo será baixado.'), { duration: 5000 });
+      return window.dashBaixar();
+    }
+    try {
+      // promesa dentro del ClipboardItem: mantiene el gesto del usuario (Safari/iOS)
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': dashGerarBlob() })]);
+      T(LL('Imagen copiada. Pégala en WhatsApp (mantén presionado → Pegar).', 'Imagem copiada. Cole no WhatsApp (segure → Colar).'), { type: 'success', duration: 5000 });
+    } catch (e) {
+      T(LL('No se pudo copiar; se descargó la imagen.', 'Não foi possível copiar; a imagem foi baixada.'), { type: 'error', duration: 6000 });
+      window.dashBaixar();
+    }
   };
   window.dashCompartilhar = async function () {
     if (!dashModelo) return;
