@@ -17,7 +17,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Informe de Avance de Obra · v13.0 · Alupar</title>
+<title>Informe de Avance de Obra · v14.0 · Alupar</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1186,6 +1186,79 @@ body.em-guia .fab-wrap, body.em-guia .fab-overlay { display: none !important; }
 @keyframes giro { to { transform: rotate(360deg); } }
 html.restaurando #viewSplash { display: flex; }
 html.restaurando #viewLogin { display: none !important; }
+
+/* ---- dashboard ---- */
+.dash-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.dash { --az: #003DAD; --az2: #0a56c8; --vd: #08a010; --tx: #0b1b3a; --mu: #5b6577; background: #eef3fb; padding: 12px; border-radius: 16px; color: var(--tx); font-size: 14px; line-height: 1.4; font-family: Arial, Helvetica, 'Liberation Sans', sans-serif; }
+.dash * { box-sizing: border-box; }
+.dash .d-card { background: #fff; border: 1px solid #dbe4f3; border-radius: 14px; padding: 12px 14px; }
+.dash .d-head { background: linear-gradient(90deg, #003DAD, #0a56c8); color: #fff; border-radius: 14px; border-bottom: 4px solid var(--vd); padding: 12px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.dash .d-head img { height: 40px; width: auto; display: block; }
+.dash .d-brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.dash .d-kick { font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; opacity: .95; }
+.dash .d-obra { font-size: 26px; font-weight: 800; }
+.dash .d-pills { display: flex; gap: 14px; }
+.dash .d-pill small { display: block; font-size: 12px; line-height: 16px; opacity: .9; margin: 0 0 3px 6px; }
+.dash .d-pill span { display: inline-block; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 6px 16px; line-height: 20px; font-weight: 700; }
+.dash .d-row { display: grid; gap: 10px; margin-top: 10px; }
+.dash .d-r2 { grid-template-columns: 1fr; }
+.dash .d-r3 { grid-template-columns: 1fr 1fr; }
+.dash .d-r4 { grid-template-columns: 1fr; }
+.dash.wide .d-r2 { grid-template-columns: 1fr 1fr; }
+.dash.wide .d-r3 { grid-template-columns: 1.15fr 1fr 1fr 1fr 1fr; }
+.dash.wide .d-r4 { grid-template-columns: 0.95fr 1.15fr 1.1fr; }
+.dash:not(.wide) .d-sum { grid-column: 1 / -1; }
+.dash .d-ok { background: #e8f6ea; border-color: #bfe3c4; }
+.dash .d-sky { background: #e6f4fb; border-color: #bfe0f1; }
+.dash .d-lab { font-size: 12px; font-weight: 700; color: var(--vd); }
+.dash .d-big { font-size: 18px; font-weight: 700; }
+.dash .d-sum { background: linear-gradient(135deg, #003DAD, #0a56c8); color: #fff; border-radius: 14px; padding: 14px 16px; font-weight: 800; }
+.dash .d-sum small { display: block; font-size: 13px; letter-spacing: .02em; }
+.dash .d-sum b { font-size: 20px; }
+.dash .d-kpi { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dash .d-kpi .ic { font-size: 28px; }
+.dash.wide .d-kpi { flex-wrap: wrap; }
+.dash.wide .d-kpi > div:nth-child(2) { flex: 1 1 90px; }
+.dash .d-kpi .n { font-size: 34px; font-weight: 800; color: var(--az); line-height: 1; }
+.dash .d-kpi .l { font-weight: 700; }
+.dash .d-chip { white-space: nowrap; display: inline-block; font-size: 12px; line-height: 18px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #eef3fb; color: #374151; margin-top: 6px; }
+.dash .d-tit { font-size: 15px; font-weight: 800; color: var(--az); letter-spacing: .01em; text-transform: uppercase; margin: 0 0 8px; }
+.dash .d-act { border: 1px solid #dbe4f3; border-left: 4px solid var(--az); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; background: #fff; }
+.dash .d-act h4 { margin: 0; font-size: 15px; font-weight: 600; }
+.dash .d-act h4 b { color: var(--az); }
+.dash .d-qty { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; margin-bottom: 4px; }
+.dash .d-qty .v { font-size: 34px; font-weight: 800; color: var(--az); line-height: 40px; }
+.dash .d-qty .v small { font-size: 14px; margin-left: 4px; }
+.dash .d-pc { background: #e6efff; color: var(--az); border-radius: 999px; padding: 1px 10px; font-weight: 700; font-size: 13px; }
+.dash .d-acum { display: flex; justify-content: space-between; font-size: 13px; line-height: 18px; color: #374151; margin-top: 6px; }
+.dash .d-bar { height: 8px; background: #dbe4f3; border-radius: 99px; overflow: hidden; margin-top: 3px; }
+.dash .d-bar i { display: block; height: 100%; background: var(--az); border-radius: 99px; }
+.dash .d-eq { font-size: 13px; color: #374151; margin-top: 5px; }
+.dash .d-also { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dash .d-also div { background: #e8f6ea; border: 1px solid #cfe9d3; border-radius: 8px; padding: 7px 9px; font-size: 13px; line-height: 18px; }
+.dash .d-also b { color: var(--az); }
+.dash .d-donuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; text-align: center; }
+.dash .d-donuts svg { width: 130px; height: 130px; }
+.dash .d-donuts .nm { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.dash .d-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 190px; margin-top: 6px; }
+.dash .d-day { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; font-size: 11px; white-space: nowrap; color: var(--mu); }
+.dash .d-day .col { position: relative; flex: 1; background: #eef3fb; border-radius: 8px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px; }
+.dash .d-day .col i { display: block; width: 100%; background: #9db8ea; border-radius: 8px 8px 0 0; }
+.dash .d-day.sel .col i { background: var(--az); }
+.dash .d-day .val { font-weight: 800; color: var(--az); font-size: 13px; }
+.dash .d-day .nd { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); font-size: 9px; }
+.dash .d-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; }
+.dash .d-li { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 8px; font-size: 13px; line-height: 18px; font-weight: 600; background: #e8f6ea; }
+.dash .d-li span { display: block; }
+.dash .d-li b { min-width: 24px; line-height: 18px; text-align: right; padding: 0 4px; color: var(--az); }
+.dash .d-li.eq { background: #dff1fb; }
+.dash .d-mini { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.dash .d-mini svg { width: 64px; height: 64px; flex: none; }
+.dash .d-mini .t { font-weight: 800; font-size: 16px; color: var(--az); }
+.dash .d-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--mu); gap: 8px; flex-wrap: wrap; }
+.dash .d-obs { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(90deg, #003DAD, #0a56c8); color: #fff; border-radius: 14px; padding: 10px 14px; }
+.dash .d-obs .tt { font-weight: 800; white-space: nowrap; padding-top: 6px; }
+.dash .d-obs .tx { background: #fff; color: var(--tx); border-radius: 10px; padding: 9px 12px; line-height: 22px; flex: 1; white-space: pre-line; }
 @media print {
   .app-header, .nav-bar, .side-nav, .sticky-bottom-nav, .seal, button, .no-print { display: none !important; }
   body { background: #fff; }
@@ -1219,7 +1292,7 @@ html.restaurando #viewLogin { display: none !important; }
     </form>
     <p class="text-sm mt-3 text-center"><a href="#" onclick="event.preventDefault(); iadEsqueci();" id="lnkForgot">Olvidé mi contraseña</a></p>
     <div class="sync-login" id="loginSync">☁️ …</div>
-    <div class="rodape-versao">v13.0</div>
+    <div class="rodape-versao">v14.0</div>
   </div>
 </section>
 
@@ -1230,7 +1303,7 @@ html.restaurando #viewLogin { display: none !important; }
       <div class="row items-center gap-2">
         <img class="brand-logo" src="alupar_branco.png" alt="Alupar">
         <div>
-        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v13.0</span></div>
+        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v14.0</span></div>
         </div>
       </div>
       <div class="row items-center gap-3">
@@ -1248,11 +1321,13 @@ html.restaurando #viewLogin { display: none !important; }
   <div class="app-main-wrap">
     <nav class="side-nav" aria-label="Navegación">
       <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
+      <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
       <button type="button" data-nav="catalogo" onclick="go('catalogo')">Catálogo</button>
       <button type="button" data-nav="admin" onclick="go('admin')" id="navAdmin">Admin</button>
     </nav>
     <nav class="nav-bar" aria-label="Navegación">
       <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
+      <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
       <button type="button" data-nav="catalogo" onclick="go('catalogo')">Catálogo</button>
       <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminM">Admin</button>
     </nav>
@@ -1481,6 +1556,23 @@ html.restaurando #viewLogin { display: none !important; }
       </section>
 
       <!-- DETALHE INFORME -->
+      <section id="vDash" class="hide">
+        <div class="row between items-center mb-3" style="flex-wrap:wrap;gap:10px">
+          <div><h2 class="font-bold" style="font-size:24px;margin:0">Dashboard</h2><p class="muted text-sm" id="dashSub"></p></div>
+          <div class="row gap-2" style="flex-wrap:wrap">
+            <button type="button" class="btn" data-variant="outline" data-size="sm" id="btnDashBaixar" onclick="dashBaixar()"></button>
+            <button type="button" class="btn" data-size="sm" id="btnDashShare" onclick="dashCompartilhar()"></button>
+          </div>
+        </div>
+        <div class="dash-filtros">
+          <div class="field"><label for="dsObra" id="dlObra"></label><select class="input" id="dsObra" onchange="dashMudar('obra', this.value)"></select></div>
+          <div class="field"><label for="dsContr" id="dlContr"></label><select class="input" id="dsContr" onchange="dashMudar('contr', this.value)"></select></div>
+          <div class="field"><label for="dsData" id="dlData"></label><select class="input" id="dsData" onchange="dashMudar('data', this.value)"></select></div>
+        </div>
+        <p class="muted text-sm hide" id="dashVazio"></p>
+        <div id="dashCanvasWrap"><div id="dashCanvas" class="dash"></div></div>
+      </section>
+
       <section id="vDetalhe" class="hide">
         <div class="row between items-center mb-3">
           <div>
@@ -1504,6 +1596,7 @@ html.restaurando #viewLogin { display: none !important; }
 
   <nav class="sticky-bottom-nav" aria-label="Navegación móvil">
     <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
+      <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
     <button type="button" data-nav="catalogo" onclick="go('catalogo')">Catálogo</button>
     <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminB">Admin</button>
   </nav>
@@ -1535,7 +1628,7 @@ html.restaurando #viewLogin { display: none !important; }
 </div>
 
 <div class="seal-erro" id="sealErro" role="alert">Error de script</div>
-<div class="rodape-versao hide" id="diagAdmin">v13.0</div>
+<div class="rodape-versao hide" id="diagAdmin">v14.0</div>
 
 <script>
 /* ===================== CONFIGURAÇÃO DO FIREBASE (edite aqui) =====================
@@ -1640,7 +1733,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "13.0";
+  var APP_VERSION = "14.0";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1953,7 +2046,7 @@ window.FIREBASE_CONFIG = {
   function renderDados() {
     atualizarBadge();
     var diag = document.getElementById('diagAdmin');
-    if (diag) diag.textContent = 'v13.0 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
+    if (diag) diag.textContent = 'v14.0 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
     if (!sessao) return;
     refreshSessao();
     if (!sessao) return;
@@ -2108,7 +2201,7 @@ window.FIREBASE_CONFIG = {
   function aplicarPermissoes() {
     var isAdmin = sessao && sessao.papel === 'admin';
     var podeVer = temPerm('ver_informes');
-    document.querySelectorAll('[data-nav="inicio"]').forEach(function (b) { b.classList.toggle('hide', !podeVer); });
+    document.querySelectorAll('[data-nav="inicio"], [data-nav="dashboard"]').forEach(function (b) { b.classList.toggle('hide', !podeVer); });
     document.querySelectorAll('[data-nav="catalogo"]').forEach(function (b) { b.classList.toggle('hide', !temPerm('gerir_catalogo')); });
     ['navAdmin', 'navAdminM', 'navAdminB'].forEach(function (id) {
       var el = document.getElementById(id); if (el) el.classList.toggle('hide', !isAdmin);
@@ -2159,15 +2252,16 @@ window.FIREBASE_CONFIG = {
     document.getElementById('navAdminB').textContent = t('admin');
     document.querySelectorAll('[data-nav="inicio"]').forEach(function (b) { b.textContent = t('inicio'); });
     document.querySelectorAll('[data-nav="catalogo"]').forEach(function (b) { b.textContent = t('catalogo'); });
+    document.querySelectorAll('[data-nav="dashboard"]').forEach(function (b) { b.textContent = 'Dashboard'; });
     document.getElementById('vazioInformes').textContent = t('vazio');
   }
 
   // ---------- Navegação ----------
   window.go = function (v) {
-    ['vInicio', 'vCatalogo', 'vAdmin', 'vNovo', 'vDetalhe'].forEach(function (id) {
+    ['vInicio', 'vCatalogo', 'vAdmin', 'vNovo', 'vDetalhe', 'vDash'].forEach(function (id) {
       document.getElementById(id).classList.add('hide');
     });
-    var map = { inicio: 'vInicio', catalogo: 'vCatalogo', admin: 'vAdmin', novo: 'vNovo', detalhe: 'vDetalhe' };
+    var map = { inicio: 'vInicio', catalogo: 'vCatalogo', admin: 'vAdmin', novo: 'vNovo', detalhe: 'vDetalhe', dashboard: 'vDash' };
     document.getElementById(map[v]).classList.remove('hide');
     document.querySelectorAll('[data-nav]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-nav') === v);
@@ -2176,6 +2270,7 @@ window.FIREBASE_CONFIG = {
     if (v === 'inicio') renderInformes();
     if (v === 'catalogo') renderCatalogo();
     if (v === 'admin') renderAdmin();
+    if (v === 'dashboard') renderDash();
     verificarVersao(false);
   };
 
@@ -2258,7 +2353,7 @@ window.FIREBASE_CONFIG = {
         '<span class="text-xs muted">' + esc(i.autorNome) + '</span></div></div></div>';
     }
     function det(key, cls, tit, n, inner) {
-      return '<details class="grp ' + cls + '" data-key="' + esc(key) + '"' + (gruposFechados[key] ? '' : ' open') + ' ontoggle="toggleGrupo(this)">' +
+      return '<details class="grp ' + cls + '" data-key="' + esc(key) + '"' + (gruposFechados[key] ? '' : ' open') + ' ontoggle="window.toggleGrupo&&toggleGrupo(this)">' +
         '<summary>' + tit + ' <span class="grp-n">' + n + '</span></summary>' + inner + '</details>';
     }
     var cmp = function (a, b) { return String(a).localeCompare(String(b), undefined, { sensitivity: 'base' }); };
@@ -3474,6 +3569,218 @@ window.FIREBASE_CONFIG = {
     if (passo > 1) { passo--; avisado = 0; mostrarAviso(''); aplicarGuia(); window.scrollTo(0, 0); }
   };
 
+
+  // ---------- Dashboard ----------
+  var dashSel = { obra: '', contr: 'todos', data: '' }, dashModelo = null, dashSigSel = '';
+  var DIAS = { es: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], pt: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] };
+  function diaSemana(iso) { var p = String(iso).split('-'); return DIAS[lang === 'pt' ? 'pt' : 'es'][new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()]; }
+  function somaDias(iso, n) { var p = String(iso).split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+  function segundaDe(iso) { var p = String(iso).split('-'), w = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return somaDias(iso, -((w + 6) % 7)); }
+  function uniq(a) { var o = []; a.forEach(function (x) { if (x && o.indexOf(x) === -1) o.push(x); }); return o; }
+  function cmpTxt(a, b) { return String(a).localeCompare(String(b), undefined, { sensitivity: 'base' }); }
+
+  function informesDoEscopo() {
+    var sc = scopeAtual();
+    return db.informes.filter(function (i) {
+      if (!i.data || !i.obraId) return false;
+      return !(sc && !((i.obraId && sc.obras.indexOf(i.obraId) !== -1) || (i.projetoId && sc.projetos.indexOf(i.projetoId) !== -1)));
+    });
+  }
+  function filtrarDash(lista, obraId, contr) {
+    return lista.filter(function (i) { return i.obraId === obraId && (contr === 'todos' || contrsDeInf(i).map(norm).indexOf(norm(contr)) !== -1); });
+  }
+  function somaQtd(arr) { return arr.reduce(function (s, x) { return s + (Number(x.qtd) || 0); }, 0); }
+  function statsDe(arr) {
+    var ativ = 0, pers = 0, eq = 0;
+    arr.forEach(function (i) {
+      ativ += (i.atividades || []).filter(function (a) { return a.nome; }).length;
+      pers += somaQtd(i.manoObra || []); eq += somaQtd(i.equipos || []);
+    });
+    return { rep: arr.length, ativ: ativ, pers: pers, eq: eq };
+  }
+  function agrupar(arrs) {
+    var m = {};
+    arrs.forEach(function (x) { if (!x.nome) return; m[x.nome] = (m[x.nome] || 0) + (Number(x.qtd) || 0); });
+    return Object.keys(m).map(function (k) { return { nome: k, qtd: m[k] }; }).sort(function (a, b) { return b.qtd - a.qtd || cmpTxt(a.nome, b.nome); });
+  }
+  function modeloDash(fil, data, contr) {
+    var hoje = fil.filter(function (i) { return i.data === data; });
+    var datas = uniq(fil.map(function (i) { return i.data; })).sort().reverse();
+    var prevData = datas.filter(function (d) { return d < data; })[0] || '';
+    var prev = prevData ? fil.filter(function (i) { return i.data === prevData; }) : [];
+    var ativ = []; hoje.forEach(function (i) { (i.atividades || []).forEach(function (a) { if (a.nome) ativ.push(a); }); });
+    var contrs = contr !== 'todos' ? [contr] : uniq([].concat.apply([], hoje.map(contrsDeInf)));
+    var seg = uniq(hoje.map(function (i) { return i.seguranca; })), oc = uniq(hoje.map(function (i) { return i.ocorrencias; })), px = uniq(hoje.map(function (i) { return i.proximos; }));
+    var segunda = segundaDe(data), semana = [];
+    for (var k = 0; k < 7; k++) {
+      var d = somaDias(segunda, k), dia = fil.filter(function (i) { return i.data === d; });
+      semana.push({ data: d, tem: dia.length > 0, pers: statsDe(dia).pers });
+    }
+    return {
+      data: data, projeto: (hoje[0] || {}).projeto || '', obra: (hoje[0] || {}).obra || '', contratistas: contrs,
+      stats: statsDe(hoje), prevData: prevData, prev: prevData ? statsDe(prev) : null,
+      ativ: ativ, cargos: agrupar([].concat.apply([], hoje.map(function (i) { return i.manoObra || []; }))),
+      equipos: agrupar([].concat.apply([], hoje.map(function (i) { return i.equipos || []; }))),
+      climaM: uniq(hoje.map(function (i) { return i.clima && i.clima.manha; })).join(' / '), climaT: uniq(hoje.map(function (i) { return i.clima && i.clima.tarde; })).join(' / '),
+      seguranca: seg.join(' · '), ocorrencias: oc.join('\n'), proximos: px.join('\n'), semana: semana
+    };
+  }
+
+  var DCOR = ['#0a8fc2', '#08a010', '#f5b800', '#003DAD', '#e05a2b', '#7a4bd1'];
+  function donut(pct, cor, centro, tam) {
+    var r = 50, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, Number(pct) || 0));
+    return '<svg viewBox="0 0 130 130" width="' + (tam || 130) + '" height="' + (tam || 130) + '"><circle cx="65" cy="65" r="' + r + '" fill="none" stroke="#dbe4f3" stroke-width="16"/>' +
+      '<circle cx="65" cy="65" r="' + r + '" fill="none" stroke="' + cor + '" stroke-width="16" stroke-dasharray="' + (c * v / 100).toFixed(2) + ' ' + c.toFixed(2) + '" transform="rotate(-90 65 65)"/>' +
+      '<text x="65" y="73" text-anchor="middle" font-size="24" font-weight="800" fill="#0b1b3a">' + esc(centro) + '</text></svg>';
+  }
+  function donutSeg(itens, total) {
+    var r = 26, c = 2 * Math.PI * r, off = 0, s = '<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="#dbe4f3" stroke-width="9"/>';
+    itens.slice(0, 8).forEach(function (x, k) {
+      var len = total ? c * x.qtd / total : 0;
+      s += '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="' + DCOR[k % DCOR.length] + '" stroke-width="9" stroke-dasharray="' + len.toFixed(2) + ' ' + (c - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 32 32)"/>';
+      off += len;
+    });
+    return s + '<text x="32" y="38" text-anchor="middle" font-size="18" font-weight="800" fill="#0b1b3a">' + fmtN(total) + '</text></svg>';
+  }
+  function dashHTML(m, wide) {
+    var PT = lang === 'pt', h = '';
+    var curto = function (iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); };
+    var chip = function (cur, ant) {
+      if (!m.prev) return '';
+      return '<span class="d-chip">' + (cur > ant ? '▲' : (cur < ant ? '▼' : '=')) + ' ' + LL('El', 'Em') + ' ' + curto(m.prevData) + ': ' + fmtN(ant) + '</span>';
+    };
+    var kpi = function (ic, rot, n, ant) { return '<div class="d-card d-kpi"><div style="font-size:30px">' + ic + '</div><div style="flex:1"><div class="l">' + rot + '</div>' + (m.prev ? chip(n, ant) : '') + '</div><div class="n">' + fmtN(n) + '</div></div>'; };
+    // cabeçalho
+    h += '<div class="d-head"><div class="d-brand"><img src="alupar_branco.png" alt="Alupar" onerror="this.style.display=\'none\'"><div><div class="d-kick">' + LL('Reporte diario de obra', 'Relatório diário de obra') + ' · ' + esc(m.projeto) + (m.contratistas.length ? ' · ' + LL('Contratista', 'Empreiteira') + ': ' + esc(m.contratistas.join(', ')) : '') + '</div><div class="d-obra">' + esc(m.obra) + '</div></div></div>' +
+      '<div class="d-pills"><div class="d-pill"><small>' + LL('Fecha', 'Data') + '</small><span>' + diaSemana(m.data) + ' ' + fmtData(m.data) + '</span></div><div class="d-pill"><small>Obra</small><span>' + esc(m.obra) + '</span></div></div></div>';
+    // charla + clima
+    h += '<div class="d-row d-r2"><div class="d-card d-ok"><div class="d-lab">🦺 ' + LL('Charla de seguridad', 'Palestra de segurança') + '</div><div class="d-big">' + (m.seguranca ? esc(m.seguranca) : '—') + '</div></div>' +
+      '<div class="d-card d-sky" style="display:flex;gap:30px;flex-wrap:wrap"><div><div class="d-lab" style="color:#5b6577">' + LL('Mañana', 'Manhã') + '</div><div class="d-big">' + (m.climaM ? esc(m.climaM) : '—') + '</div></div><div><div class="d-lab" style="color:#5b6577">' + LL('Tarde', 'Tarde') + '</div><div class="d-big">' + (m.climaT ? esc(m.climaT) : '—') + '</div></div></div></div>';
+    // resumo
+    h += '<div class="d-row d-r3"><div class="d-sum"><small>' + LL('RESUMEN DEL DÍA', 'RESUMO DO DIA') + '</small><b>' + diaSemana(m.data) + ' ' + fmtData(m.data) + '</b></div>' +
+      kpi('📋', LL('Reportes', 'Relatórios'), m.stats.rep, m.prev && m.prev.rep) + kpi('✅', LL('Actividades', 'Atividades'), m.stats.ativ, m.prev && m.prev.ativ) +
+      kpi('👷', LL('Personal', 'Pessoal'), m.stats.pers, m.prev && m.prev.pers) + kpi('🚜', LL('Equipos', 'Equipamentos'), m.stats.eq, m.prev && m.prev.eq) + '</div>';
+    // produção
+    var prod = [], tambem = [];
+    m.ativ.forEach(function (a, k) { ((Number(a.qtdDia) > 0 || Number(a.pctDia) > 0) ? prod : tambem).push({ a: a, n: k + 1 }); });
+    var colP = '<div class="d-card"><div class="d-tit">' + LL('Hoy · producción diaria', 'Hoje · produção diária') + '</div>' +
+      (prod.length ? prod.map(function (x) {
+        var a = x.a, eq = (a.equipamentos || a.equipos || []).filter(function (e) { return e.nome; }).map(function (e) { return esc(e.nome) + (minTotal(e) ? ' ' + fmtHM(minTotal(e)) : ''); }).join(' | ');
+        return '<div class="d-act"><h4><b>' + x.n + '.</b> ' + esc(a.nome) + '</h4><div class="d-qty"><div class="v">' + fmtN(a.qtdDia) + '<small>' + esc(a.unidade || '') + '</small></div>' + (Number(a.pctDia) ? '<span class="d-pc">' + fmtN(a.pctDia) + ' %</span>' : '') + '</div>' +
+          ((Number(a.qtdAcum) || Number(a.pctAcum)) ? '<div class="d-acum"><span>' + LL('Acumulado', 'Acumulado') + ' ' + fmtN(a.qtdAcum) + ' ' + esc(a.unidade || '') + '</span><b>' + (Number(a.pctAcum) ? fmtN(a.pctAcum) + ' %' : '') + '</b></div>' + (Number(a.pctAcum) ? '<div class="d-bar"><i style="width:' + Math.min(100, Number(a.pctAcum)) + '%"></i></div>' : '') : '') +
+          (eq ? '<div class="d-eq">🚜 ' + eq + '</div>' : '') + '</div>';
+      }).join('') : '<p style="color:#5b6577">' + LL('Sin cantidades reportadas hoy.', 'Sem quantidades reportadas hoje.') + '</p>') +
+      (tambem.length ? '<div class="d-lab" style="margin:10px 0 6px">✔ ' + LL('TAMBIÉN HOY', 'TAMBÉM HOJE') + '</div><div class="d-also">' + tambem.map(function (x) { return '<div><b>' + x.n + '.</b> ' + esc(x.a.nome) + '</div>'; }).join('') + '</div>' : '') + '</div>';
+    // avanço
+    var don = m.ativ.filter(function (a) { return Number(a.pctAcum) > 0; }).slice(0, 6);
+    var maxP = Math.max.apply(null, m.semana.map(function (d) { return d.pers; }).concat([1]));
+    var colA = '<div class="d-card"><div class="d-tit">' + LL('Avance realizado', 'Avanço realizado') + '</div><div style="color:#5b6577;font-size:12px;margin:-4px 0 8px">% ' + LL('acumulado al', 'acumulado em') + ' ' + fmtData(m.data) + '</div>' +
+      (don.length ? '<div class="d-donuts">' + don.map(function (a, k) { return '<div>' + donut(a.pctAcum, DCOR[k % DCOR.length], fmtN(a.pctAcum) + '%') + '<div class="nm">' + esc(a.nome) + '</div></div>'; }).join('') + '</div>' : '<p style="color:#5b6577">' + LL('Sin avance acumulado reportado.', 'Sem avanço acumulado reportado.') + '</p>') +
+      '<div class="d-tit" style="margin-top:14px">' + LL('Personal por día', 'Pessoal por dia') + ' <span style="font-weight:500;text-transform:none;color:#5b6577;font-size:12px">· ' + LL('semana del', 'semana de') + ' ' + curto(m.semana[0].data) + ' ' + LL('al', 'a') + ' ' + curto(m.semana[6].data) + '</span></div>' +
+      '<div class="d-week">' + m.semana.map(function (d) {
+        return '<div class="d-day' + (d.data === m.data ? ' sel' : '') + '"><div class="val">' + (d.tem ? fmtN(d.pers) : '') + '</div><div class="col">' + (d.tem ? '<i style="height:' + Math.max(6, Math.round(100 * d.pers / maxP)) + '%"></i>' : '<span class="nd">' + LL('Sin dato', 'Sem dado') + '</span>') + '</div>' + diaSemana(d.data) + ' ' + d.data.slice(8, 10) + '</div>';
+      }).join('') + '</div></div>';
+    // pessoal + equipos
+    var li = function (arr, cls) { return arr.map(function (x) { return '<div class="d-li ' + (cls || '') + '"><span>' + esc(x.nome) + '</span><b>' + fmtN(x.qtd) + '</b></div>'; }).join(''); };
+    var totP = m.stats.pers, totE = m.stats.eq;
+    var colB = '<div><div class="d-card"><div class="d-tit">' + LL('Personal', 'Pessoal') + '</div><div class="d-mini">' + donutSeg(m.cargos, totP) + '<div><div class="t">' + fmtN(totP) + ' ' + (totP === 1 ? LL('persona', 'pessoa') : LL('personas', 'pessoas')) + '</div><div style="color:#5b6577">' + m.cargos.length + ' ' + (m.cargos.length === 1 ? LL('cargo', 'cargo') : LL('cargos', 'cargos')) + '</div></div></div>' +
+      (m.cargos.length ? '<div class="d-list">' + li(m.cargos) + '</div>' : '<p style="color:#5b6577">—</p>') + '</div>' +
+      '<div class="d-card" style="margin-top:10px"><div class="d-tit">' + LL('Equipos', 'Equipamentos') + '</div><div class="d-mini">' + donutSeg(m.equipos, totE) + '<div><div class="t">' + fmtN(totE) + ' ' + LL('usados hoy', 'usados hoje') + '</div><div style="color:#5b6577">' + m.equipos.length + ' ' + (m.equipos.length === 1 ? LL('tipo', 'tipo') : LL('tipos', 'tipos')) + '</div></div></div>' +
+      (m.equipos.length ? '<div class="d-list">' + li(m.equipos, 'eq') + '</div>' : '<p style="color:#5b6577">—</p>') + '</div></div>';
+    h += '<div class="d-row d-r4">' + colP + colA + colB + '</div>';
+    // observações
+    var obs = [m.ocorrencias, m.proximos ? LL('Próximos pasos: ', 'Próximos passos: ') + m.proximos : ''].filter(Boolean).join('\n');
+    h += '<div class="d-row"><div class="d-obs"><div class="tt">📝 ' + LL('OBSERVACIONES', 'OBSERVAÇÕES') + '</div><div class="tx">' + (obs ? esc(obs) : '✔ ' + LL('Sin observaciones ni ocurrencias en el reporte del día', 'Sem observações nem ocorrências no relatório do dia')) + '</div></div></div>';
+    h += '<div class="d-foot"><span>Alupar Perú · ' + LL('Datos de los reportes diarios de obra', 'Dados dos relatórios diários de obra') + '</span><span>' + LL('Informe de Avance de Obra', 'Relatório de Avanço de Obra') + '</span></div>';
+    return h;
+  }
+
+  function renderDash() {
+    var root = document.getElementById('dashCanvas');
+    if (!root) return;
+    document.getElementById('dlObra').textContent = 'Obra'; document.getElementById('dlContr').textContent = LL('Contratista', 'Empreiteira'); document.getElementById('dlData').textContent = LL('Fecha', 'Data');
+    document.getElementById('btnDashBaixar').textContent = '⬇️ ' + LL('Descargar imagen', 'Baixar imagem');
+    document.getElementById('btnDashShare').textContent = '📤 ' + LL('Compartir', 'Compartilhar');
+    document.getElementById('dashSub').textContent = LL('Resumen visual de un día de obra.', 'Resumo visual de um dia de obra.');
+    var todos = informesDoEscopo(), vazio = document.getElementById('dashVazio');
+    var obras = {};
+    todos.forEach(function (i) { obras[i.obraId] = (i.projeto || '') + ' · ' + (i.obra || ''); });
+    var ids = Object.keys(obras).sort(function (a, b) { return cmpTxt(obras[a], obras[b]); });
+    vazio.classList.toggle('hide', ids.length > 0);
+    vazio.textContent = LL('Aún no hay informes para mostrar.', 'Ainda não há relatórios para mostrar.');
+    if (!ids.length) { root.innerHTML = ''; dashModelo = null; document.getElementById('dsObra').innerHTML = ''; document.getElementById('dsContr').innerHTML = ''; document.getElementById('dsData').innerHTML = ''; return; }
+    if (!dashSel.obra || !obras[dashSel.obra]) {
+      var ult = todos.slice().sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); })[0];
+      dashSel.obra = ult.obraId; dashSel.contr = 'todos'; dashSel.data = '';
+    }
+    var base = todos.filter(function (i) { return i.obraId === dashSel.obra; });
+    var contrs = uniq([].concat.apply([], base.map(contrsDeInf))).sort(cmpTxt);
+    if (dashSel.contr !== 'todos' && contrs.indexOf(dashSel.contr) === -1) dashSel.contr = 'todos';
+    var fil = filtrarDash(todos, dashSel.obra, dashSel.contr);
+    var datas = uniq(fil.map(function (i) { return i.data; })).sort().reverse();
+    if (!dashSel.data || datas.indexOf(dashSel.data) === -1) dashSel.data = datas[0];
+    var sig = JSON.stringify([ids.map(function (i) { return obras[i]; }), contrs, datas, dashSel, lang]);
+    if (sig !== dashSigSel) {
+      dashSigSel = sig;
+      document.getElementById('dsObra').innerHTML = ids.map(function (i) { return '<option value="' + esc(i) + '">' + esc(obras[i]) + '</option>'; }).join('');
+      document.getElementById('dsContr').innerHTML = '<option value="todos">' + LL('Todos', 'Todas') + '</option>' + contrs.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+      document.getElementById('dsData').innerHTML = datas.map(function (d) { return '<option value="' + d + '">' + diaSemana(d) + ' ' + fmtData(d) + '</option>'; }).join('');
+      document.getElementById('dsObra').value = dashSel.obra; document.getElementById('dsContr').value = dashSel.contr; document.getElementById('dsData').value = dashSel.data;
+    }
+    dashModelo = modeloDash(fil, dashSel.data, dashSel.contr);
+    root.classList.toggle('wide', root.parentNode.clientWidth >= 1000);
+    root.innerHTML = dashHTML(dashModelo, false);
+  }
+  window.dashMudar = function (campo, valor) {
+    dashSel[campo] = valor;
+    if (campo === 'obra') { dashSel.contr = 'todos'; dashSel.data = ''; }
+    if (campo === 'contr') dashSel.data = '';
+    dashSigSel = ''; renderDash();
+  };
+  window.addEventListener('resize', function () { if (visivel('vDash')) renderDash(); });
+
+  // exportar como imagem (PNG) — html2canvas é carregado só quando precisa
+  function carregarH2C() {
+    return new Promise(function (res, rej) {
+      if (window.html2canvas) return res(window.html2canvas);
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+      s.onload = function () { res(window.html2canvas); }; s.onerror = function () { rej(new Error('html2canvas')); };
+      document.head.appendChild(s);
+    });
+  }
+  async function dashGerarBlob() {
+    if (!dashModelo) return null;
+    var h2c = await carregarH2C();
+    var box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:-20000px;top:0;width:1600px;';
+    box.innerHTML = '<div class="dash wide" style="border-radius:0">' + dashHTML(dashModelo, true) + '</div>';
+    document.body.appendChild(box);
+    try {
+      var imgs = Array.prototype.slice.call(box.querySelectorAll('img'));
+      await Promise.all(imgs.map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); }));
+      var cv = await h2c(box.firstChild, { scale: 1.5, backgroundColor: '#eef3fb', useCORS: true, logging: false });
+      return await new Promise(function (r) { cv.toBlob(r, 'image/png'); });
+    } finally { document.body.removeChild(box); }
+  }
+  function nomeArq() { return 'Dashboard_' + String(dashModelo.obra || 'obra').replace(/[^A-Za-z0-9]+/g, '_') + '_' + dashModelo.data + '.png'; }
+  window.dashBaixar = async function () {
+    if (!dashModelo) return;
+    try {
+      var blob = await dashGerarBlob();
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArq();
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { window.skipUI.toast(LL('No se pudo generar la imagen (se necesita internet).', 'Não foi possível gerar a imagem (precisa de internet).'), { type: 'error', duration: 6000 }); }
+  };
+  window.dashCompartilhar = async function () {
+    if (!dashModelo) return;
+    try {
+      var blob = await dashGerarBlob(), file = new File([blob], nomeArq(), { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Dashboard ' + dashModelo.obra });
+      else window.dashBaixar();
+    } catch (e) { if (!e || e.name !== 'AbortError') window.skipUI.toast(LL('No se pudo compartir la imagen.', 'Não foi possível compartilhar a imagem.'), { type: 'error', duration: 6000 }); }
+  };
+
   // ---------- Render geral ----------
   function renderAll() {
     syncHeaderFlags();
@@ -3482,6 +3789,7 @@ window.FIREBASE_CONFIG = {
     renderCatalogo();
     renderAdmin();
     if (visivel('vNovo')) { renderEditor(); }
+    if (visivel('vDash')) renderDash();
     aplicarGuia(); atualizarFab();
   }
 
