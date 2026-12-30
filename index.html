@@ -17,7 +17,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Informe de Avance de Obra · v15.8 · Alupar</title>
+<title>Informe de Avance de Obra · v15.9 · Alupar</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1323,7 +1323,7 @@ html.restaurando #viewLogin { display: none !important; }
     </form>
     <p class="text-sm mt-3 text-center"><a href="#" onclick="event.preventDefault(); iadEsqueci();" id="lnkForgot">Olvidé mi contraseña</a></p>
     <div class="sync-login" id="loginSync">☁️ …</div>
-    <div class="rodape-versao">v15.8</div>
+    <div class="rodape-versao">v15.9</div>
   </div>
 </section>
 
@@ -1334,7 +1334,7 @@ html.restaurando #viewLogin { display: none !important; }
       <div class="row items-center gap-2">
         <img class="brand-logo" src="alupar_branco.png" alt="Alupar">
         <div>
-        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.8</span></div>
+        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.9</span></div>
         </div>
       </div>
       <div class="row items-center gap-3">
@@ -1397,6 +1397,7 @@ html.restaurando #viewLogin { display: none !important; }
             <section>
               <div class="inline-form mb-2">
                 <input class="input" id="novoCargo" placeholder="Ej.: Capataz">
+                <select class="input" id="novoCargoTipo" style="width:auto"><option value="directo">Directo</option><option value="indireto">Indirecto</option></select>
                 <button class="btn" data-size="sm" onclick="addCatItem('funcoes','novoCargo')">＋ Agregar cargo</button>
               </div>
               <div id="listaCargos"></div>
@@ -1704,7 +1705,7 @@ html.restaurando #viewLogin { display: none !important; }
 </div>
 
 <div class="seal-erro" id="sealErro" role="alert">Error de script</div>
-<div class="rodape-versao hide" id="diagAdmin">v15.8</div>
+<div class="rodape-versao hide" id="diagAdmin">v15.9</div>
 
 <script>
 /* ===================== CONFIGURAÇÃO DO FIREBASE (edite aqui) =====================
@@ -1809,7 +1810,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "15.8";
+  var APP_VERSION = "15.9";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2125,7 +2126,7 @@ window.FIREBASE_CONFIG = {
   function renderDados() {
     atualizarBadge();
     var diag = document.getElementById('diagAdmin');
-    if (diag) diag.textContent = 'v15.8 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
+    if (diag) diag.textContent = 'v15.9 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
     if (!sessao) return;
     refreshSessao();
     if (!sessao) return;
@@ -2598,27 +2599,34 @@ window.FIREBASE_CONFIG = {
     var el = document.getElementById(elId);
     if (!arr.length) { el.innerHTML = '<p class="muted text-sm">' + vazio + '</p>'; return; }
     el.innerHTML = arr.map(function (x) {
-      return '<div class="list-item"><span>' + esc(x.nome) + '</span>' +
+      var sel = key === 'funcoes' ? '<select class="input" style="width:auto;padding:4px 8px;margin-left:auto;margin-right:8px" onchange="setTipoCargo(\'' + x.id + '\',this.value)" title="' + LL('Directo o indirecto', 'Direto ou indireto') + '"><option value="directo"' + (x.tipo === 'indireto' ? '' : ' selected') + '>' + LL('Directo', 'Direto') + '</option><option value="indireto"' + (x.tipo === 'indireto' ? ' selected' : '') + '>' + LL('Indirecto', 'Indireto') + '</option></select>' : '';
+      return '<div class="list-item"><span>' + esc(x.nome) + '</span>' + sel +
         '<button class="btn" data-variant="ghost" data-size="sm" aria-label="' + t('excluir') + '" onclick="removeCat(\'' + key + '\',\'' + x.id + '\')">✕</button></div>';
     }).join('');
   }
   // devolve o item (novo ou já existente com o mesmo nome); null se não conseguiu gravar
-  async function addCatalogo(key, nome) {
+  async function addCatalogo(key, nome, extra) {
     nome = padronizarNome(nome);
     if (!nome) return null;
     var ex = getArr(key).filter(function (x) { return norm(x.nome) === norm(nome); })[0];
     if (ex) return ex;
-    return await gravar(key, { id: idPorNome('c' + key.charAt(0), nome), nome: nome, criadoEm: new Date().toISOString() });
+    return await gravar(key, Object.assign({ id: idPorNome('c' + key.charAt(0), nome), nome: nome, criadoEm: new Date().toISOString() }, extra || {}));
   }
   window.__pad = padronizarNome;
   window.addCatItem = async function (key, inputId) {
     var inp = document.getElementById(inputId);
     if (!inp.value.trim()) return;
-    var item = await addCatalogo(key, inp.value);
+    var tp = key === 'funcoes' ? (document.getElementById('novoCargoTipo') || {}).value : '';
+    var item = await addCatalogo(key, inp.value, tp ? { tipo: tp === 'indireto' ? 'indireto' : 'direto' } : null);
     if (!item) return;
     inp.value = '';
     renderAll();
     window.skipUI.toast(t('agregado'), { type: 'success' });
+  };
+  window.setTipoCargo = async function (id, v) {
+    var it = db.catalogos.funcoes.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+    var nu = clone(it); nu.tipo = v === 'indireto' ? 'indireto' : 'direto';
+    if (await gravar('funcoes', nu, Number(it.rev) || 0)) { renderAll(); window.skipUI.toast(LL('Guardado.', 'Salvo.'), { type: 'success', duration: 1800 }); }
   };
   window.removeCat = async function (key, id) {
     if (!confirm(t('removerConf'))) return;
@@ -3129,11 +3137,21 @@ window.FIREBASE_CONFIG = {
     }).join('');
   }
 
+  function tipoCargo(nome, cfgInd) {              // 'indireto' | 'direto' (catálogo de cargos; sem marca = direto, ou a lista antiga do Personalizar)
+    var it = (db.catalogos.funcoes || []).filter(function (x) { return norm(x.nome) === norm(nome); })[0];
+    if (it && it.tipo) return it.tipo === 'indireto' ? 'indireto' : 'direto';
+    return (cfgInd || []).map(norm).indexOf(norm(nome)) !== -1 ? 'indireto' : 'direto';
+  }
+  function somaDI(arr, cfgInd) {
+    var d = 0, i = 0; (arr || []).forEach(function (x) { if (!x.nome) return; var q = Number(x.qtd) || 0; if (tipoCargo(x.nome, cfgInd) === 'indireto') i += q; else d += q; });
+    return { d: d, i: i };
+  }
   function atualizarTotais() {
     var soma = function (arr) { return arr.reduce(function (s, x) { return s + (Number(x.qtd) || 0); }, 0); };
     var tm = document.getElementById('totMO'), te = document.getElementById('totEQ');
     var m = mo.filter(function (x) { return x.nome && Number(x.qtd) > 0; }), e = equipoGeral.filter(function (x) { return x.nome && Number(x.qtd) > 0; });
-    if (tm) tm.textContent = 'Total: ' + fmtN(soma(m)) + ' ' + LL('personas', 'pessoas') + ' · ' + m.length + ' ' + LL('cargos', 'cargos');
+    var di = somaDI(m);
+    if (tm) tm.textContent = 'Total: ' + fmtN(soma(m)) + ' ' + LL('personas', 'pessoas') + ' · ' + LL('Directo ', 'Direto ') + fmtN(di.d) + ' · ' + LL('Indirecto ', 'Indireto ') + fmtN(di.i);
     if (te) te.textContent = 'Total: ' + fmtN(soma(e)) + ' ' + LL('equipos', 'equipamentos') + ' · ' + e.length + ' ' + LL('tipos', 'tipos');
   }
   function renderEquipoGeral() {
@@ -3763,7 +3781,8 @@ window.FIREBASE_CONFIG = {
   window.criarCargoRapido = async function () {
     var nome = prompt(lang === 'pt' ? 'Nome do cargo' : 'Nombre del cargo');
     if (!nome || !nome.trim()) return;
-    var item = await addCatalogo('funcoes', nome);
+    var indi = confirm(LL('¿Es personal INDIRECTO? (Aceptar = Indirecto, Cancelar = Directo)', 'É pessoal INDIRETO? (OK = Indireto, Cancelar = Direto)'));
+    var item = await addCatalogo('funcoes', nome, { tipo: indi ? 'indireto' : 'direto' });
     if (!item) return;
     mo.push({ nome: item.nome, qtd: 0 });
     renderMO(); window.atualizarPreview();
@@ -3775,6 +3794,7 @@ window.FIREBASE_CONFIG = {
     el.innerHTML = mo.map(function (m, i) {
       return '<div class="inline-form"><select class="input" data-k="mo" data-i="' + i + '" data-f="nome">' + optCargo(m.nome) + '</select>' +
         '<input class="input" type="number" min="0" step="any" style="max-width:110px" data-k="mo" data-i="' + i + '" data-f="qtd" value="' + (m.qtd || '') + '" placeholder="' + t('quantidade') + '">' +
+        (m.nome ? '<span class="badge" data-variant="secondary">' + (tipoCargo(m.nome) === 'indireto' ? LL('Indirecto', 'Indireto') : LL('Directo', 'Direto')) + '</span>' : '') +
         '<button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="rmMO(' + i + ')">✕</button></div>';
     }).join('') || '<p class="muted text-sm">—</p>';
     atualizarTotais();
@@ -3921,7 +3941,8 @@ window.FIREBASE_CONFIG = {
     var moV = (inf.manoObra || []).filter(function (m) { return m.nome && Number(m.qtd) > 0; });
     if (moV.length) {
       var totalMO = moV.reduce(function (s, m) { return s + Number(m.qtd); }, 0);
-      out.push('👷 *' + L.mo + '* — ' + L.total + ': ' + fmtN(totalMO) + ' ' + L.pessoas);
+      var diT = somaDI(moV);
+      out.push('👷 *' + L.mo + '* — ' + L.total + ': ' + fmtN(totalMO) + ' ' + L.pessoas + (diT.i ? ' (' + LL('Directo', 'Direto') + ' ' + fmtN(diT.d) + ' · ' + LL('Indirecto', 'Indireto') + ' ' + fmtN(diT.i) + ')' : ''));
       moV.forEach(function (m) { out.push('• ' + fmtN(m.qtd) + ' ' + m.nome); });
       out.push('');
     }
@@ -4450,10 +4471,7 @@ window.FIREBASE_CONFIG = {
       radio('dcModo', 'auto', cfg.donuts.modo, LL('Automático: partidas con fechas programadas', 'Automático: partidas com datas programadas'), "dcModo('auto')") + radio('dcModo', 'custom', cfg.donuts.modo, LL('Personalizado: elijo actividades y/o grupos', 'Personalizado: escolho atividades e/ou grupos'), "dcModo('custom')") + '</div>' +
       '<div id="dcCustom" class="' + (cfg.donuts.modo === 'custom' ? '' : 'hide') + '">' + (temItens ? '<div class="text-xs font-semibold muted">' + LL('FILAS (en este orden; renombre si quiere)', 'LINHAS (nesta ordem; renomeie se quiser)') + '</div>' + arvBox('donuts', 300) +
         '<p class="text-xs muted mt-1">' + LL('Un grupo suma todas sus actividades (ponderado por valor si hay P.U.). Una actividad muestra solo su avance. El planificado sale de las fechas Inicio/Fin de cada partida.', 'Um grupo soma todas as suas atividades (ponderado por valor se houver P.U.). Uma atividade mostra só o seu avanço. O planejado sai das datas Início/Fim de cada partida.') + '</p>' : semItens) + '</div>';
-    var cargos = nomesProjeto(pid, 'manoObra'), ind = cfg.indireto.map(norm);
-    var indH = cargos.length ? '<div class="text-xs font-semibold muted mt-2">' + LL('CARGOS INDIRECTOS (el resto cuenta como Directo)', 'CARGOS INDIRETOS (o resto conta como Direto)') + '</div><div class="perm-grid">' + cargos.map(function (n) {
-      return '<label class="text-sm"><input type="checkbox" data-n="' + esc(n) + '"' + (ind.indexOf(norm(n)) !== -1 ? ' checked' : '') + ' onchange="dcInd(this)"> ' + esc(n) + '</label>';
-    }).join('') + '</div>' : '';
+    var indH = '<p class="text-xs muted mt-2">' + LL('Directo / Indirecto se define en Catálogo → Cargos (cada cargo tiene su tipo).', 'Direto / Indireto é definido em Catálogo → Cargos (cada cargo tem seu tipo).') + '</p>';
     var prod = '<div class="text-sm font-semibold mb-1">' + LL('¿Qué tarjetas mostrar?', 'Quais cartões mostrar?') + '</div><p class="text-xs muted mb-1">' + LL('Sin elegir nada se muestran las actividades reportadas ese día. Si elige, aparecen siempre (aunque hoy tengan 0). Un grupo genera una tarjeta por cada actividad.', 'Sem escolher nada, mostra as atividades reportadas naquele dia. Se escolher, aparecem sempre (mesmo com 0 hoje). Um grupo gera um cartão por atividade.') + '</p>' + (temItens ? arvBox('prod', 260) : semItens) + indH;
     var foot = campo(LL('Texto de la derecha', 'Texto da direita'), cfg.opt.rodape2, "dcOpt('rodape2',this.value)", 'Elaborado con IA: Claude (Anthropic)');
     var h = '<header><h3>⚙️ ' + LL('Personalizar dashboard', 'Personalizar dashboard') + ' <span class="badge" data-variant="secondary">' + esc(dashModelo.projeto || '') + '</span></h3>' +
@@ -4618,8 +4636,7 @@ window.FIREBASE_CONFIG = {
     if (heroH || pvsH) h += '<div class="x-top' + (heroH && pvsH ? '' : ' one') + '">' + heroH + pvsH + '</div>';
     // ---- produção diária
     if (S('prod')) {
-      var ind = (cfg.indireto || []).map(norm), totP = m.stats.pers, nInd = 0;
-      m.cargos.forEach(function (c) { if (ind.indexOf(norm(c.nome)) !== -1) nInd += Number(c.qtd) || 0; });
+      var totP = m.stats.pers, nInd = somaDI(m.cargos, cfg.indireto).i;
       var cards = A.cards.map(function (c) {
         return '<div class="x-pc"><div class="n">' + esc(c.nome) + '</div>' + (S('prod_ic') ? '<div class="ic">' + esc(c.ic) + '</div>' : '') + '<div class="dots"></div>' +
           (S('prod_dia') ? '<div class="q">' + fmtQ(c.dia) + '<small>' + esc(c.un || '') + '</small></div>' : '') +
