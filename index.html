@@ -17,7 +17,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Informe de Avance de Obra · v15.6 · Alupar</title>
+<title>Informe de Avance de Obra · v15.8 · Alupar</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1195,8 +1195,8 @@ html.restaurando #viewLogin { display: none !important; }
 .cmb-panel { position: fixed; z-index: 99999; background: #fff; color: #0b1b3a; border: 1px solid #c9d4e6; border-radius: 12px; box-shadow: 0 14px 36px rgba(10, 30, 80, .28); display: flex; flex-direction: column; overflow: hidden; }
 .cmb-panel .cmb-q { margin: 8px; width: calc(100% - 16px); }
 .cmb-list { overflow: auto; overscroll-behavior: contain; padding-bottom: 6px; }
-.cmb-g { position: sticky; top: 0; background: #e8effb; color: #0a2a66; font-weight: 700; font-size: 12px; padding: 6px 12px; }
-.cmb-o { padding: 9px 12px; font-size: 14px; line-height: 1.3; cursor: pointer; white-space: normal; overflow-wrap: anywhere; border-top: 1px solid #eef2f8; }
+.cmb-g { position: sticky; top: 0; background: #e8effb; color: #0a2a66; font-weight: 700; font-size: 13px; padding: 7px 14px; }
+.cmb-o { padding: 10px 14px; font-size: 15px; line-height: 1.3; cursor: pointer; white-space: normal; overflow-wrap: anywhere; border-top: 1px solid #eef2f8; }
 .cmb-o:hover, .cmb-o.on { background: #eaf1ff; }
 .cmb-o.on { font-weight: 700; }
 .cmb-out { font-weight: 700; color: #0b3a9c; }
@@ -1323,7 +1323,7 @@ html.restaurando #viewLogin { display: none !important; }
     </form>
     <p class="text-sm mt-3 text-center"><a href="#" onclick="event.preventDefault(); iadEsqueci();" id="lnkForgot">Olvidé mi contraseña</a></p>
     <div class="sync-login" id="loginSync">☁️ …</div>
-    <div class="rodape-versao">v15.6</div>
+    <div class="rodape-versao">v15.8</div>
   </div>
 </section>
 
@@ -1334,7 +1334,7 @@ html.restaurando #viewLogin { display: none !important; }
       <div class="row items-center gap-2">
         <img class="brand-logo" src="alupar_branco.png" alt="Alupar">
         <div>
-        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.6</span></div>
+        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.8</span></div>
         </div>
       </div>
       <div class="row items-center gap-3">
@@ -1611,7 +1611,8 @@ html.restaurando #viewLogin { display: none !important; }
                 <button type="button" class="btn" data-size="sm" onclick="mtToggleColar()">📋 Pegar desde Excel</button>
                 <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtPlantilla()">⬇️ Descargar plantilla Excel</button>
                 <label class="btn" data-variant="outline" data-size="sm" style="cursor:pointer">📎 Subir archivo .xlsx<input type="file" id="mtArq" accept=".xlsx,.xls,.csv" hidden onchange="mtArquivo(this)"></label>
-                <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtAddLinha()">＋ Partida manual</button>
+                <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtAddLinha('A')">＋ Actividad</button>
+                <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtAddLinha('T')">＋ Título / Subtítulo</button>
               </div>
               <div id="mtColar" class="hide mb-2">
                 <p class="text-xs muted mb-1">En Excel seleccione las filas de la planilla (con los encabezados Cod. Item, Descripción, UNID, Cantidad), cópielas (Ctrl+C) y péguelas aquí.</p>
@@ -1703,7 +1704,7 @@ html.restaurando #viewLogin { display: none !important; }
 </div>
 
 <div class="seal-erro" id="sealErro" role="alert">Error de script</div>
-<div class="rodape-versao hide" id="diagAdmin">v15.6</div>
+<div class="rodape-versao hide" id="diagAdmin">v15.8</div>
 
 <script>
 /* ===================== CONFIGURAÇÃO DO FIREBASE (edite aqui) =====================
@@ -1808,7 +1809,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "15.6";
+  var APP_VERSION = "15.8";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2124,7 +2125,7 @@ window.FIREBASE_CONFIG = {
   function renderDados() {
     atualizarBadge();
     var diag = document.getElementById('diagAdmin');
-    if (diag) diag.textContent = 'v15.6 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
+    if (diag) diag.textContent = 'v15.8 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
     if (!sessao) return;
     refreshSessao();
     if (!sessao) return;
@@ -3244,20 +3245,21 @@ window.FIREBASE_CONFIG = {
     }
     var reCod = /^\d+(\.\d+)*\.?$/;
     if (col.tp >= 0 && col.qtd >= 0 && col.desc >= 0) {   // plantilla con columna "Tipo": Título / Subtítulo / Actividad definen los grupos
-      var pila = [], its = [], tot = 0, seq = 0, usados = {}, cel = function (rw, j) { return j >= 0 && rw[j] != null ? String(rw[j]).replace(/\s+/g, ' ').trim() : ''; };
+      var pila = [], its = [], lin = [], tot = 0, seq = 0, usados = {}, cel = function (rw, j) { return j >= 0 && rw[j] != null ? String(rw[j]).replace(/\s+/g, ' ').trim() : ''; };
       for (r = ini; r < rows.length; r++) {
         var rw2 = rows[r], tp = semAcento(cel(rw2, col.tp)), ds = cel(rw2, col.desc), cd = cel(rw2, col.cod).replace(/\.$/, '');
         if (!ds && !cd) continue; tot++;
         var ms = /^sub\s*-?\s*titulo\s*(\d*)/.exec(tp);
-        if (/^titulo/.test(tp)) { pila = [ds]; continue; }
-        if (ms) { var niv = (Number(ms[1]) || 1) + 1; pila = pila.slice(0, niv - 1); pila.push(ds); continue; }
+        if (/^titulo/.test(tp)) { pila = [ds]; lin.push({ t: 'T', cod: cd, desc: ds }); continue; }
+        if (ms) { var niv = (Number(ms[1]) || 1) + 1; pila = pila.slice(0, niv - 1); pila.push(ds); lin.push({ t: 'S' + Math.min(niv - 1, 5), cod: cd, desc: ds }); continue; }
         var q = numTxt(rw2[col.qtd]); if (!(q > 0) || !ds) continue;
         if (!cd) cd = 'P' + ('00' + (++seq)).slice(-3);
         var cd0 = cd, k2 = 2; while (usados[cd]) cd = cd0 + '-' + (k2++); usados[cd] = 1;
         var pu0 = col.pu >= 0 ? numTxt(rw2[col.pu]) : NaN;
-        its.push({ cod: cd, desc: ds, ruta: pila.join(' › '), un: unidNorm(rw2[col.un]), qtd: +q.toFixed(4), pu: pu0 > 0 ? +pu0.toFixed(4) : 0, ini: col.di >= 0 ? dataTxt(rw2[col.di]) : '', fim: col.df >= 0 ? dataTxt(rw2[col.df]) : '' });
+        var itx = { cod: cd, desc: ds, ruta: pila.join(' › '), un: unidNorm(rw2[col.un]), qtd: +q.toFixed(4), pu: pu0 > 0 ? +pu0.toFixed(4) : 0, ini: col.di >= 0 ? dataTxt(rw2[col.di]) : '', fim: col.df >= 0 ? dataTxt(rw2[col.df]) : '' };
+        its.push(itx); lin.push(Object.assign({ t: 'A' }, itx));
       }
-      return { itens: its, total: tot };
+      return { itens: its, linhas: lin, total: tot };
     }
     if (col.cod < 0 || col.qtd < 0) {            // sem cabeçalho: acha a coluna que mais parece código e assume desc/un/qtd à direita
       var cnt = {}, best = -1;
@@ -3286,7 +3288,7 @@ window.FIREBASE_CONFIG = {
     return { itens: itens, total: todos.length };
   }
 
-  var mt = { obraId: '', itens: [], rev: undefined, dirty: false, sig: '', cron: {} };
+  var mt = { obraId: '', itens: [], linhas: [], rev: undefined, dirty: false, sig: '', cron: {} };
   function projNome(id) { var p = (db.projetos || []).filter(function (x) { return x.id === id; })[0]; return p ? p.nome : ''; }
   function mtRotulo(o) { return (o.projetoNome || projNome(o.projetoId) || '—') + ' › ' + o.nome; }
   function mtObras() { return db.obras.slice().sort(function (a, b) { return mtRotulo(a).localeCompare(mtRotulo(b)); }); }
@@ -3306,7 +3308,7 @@ window.FIREBASE_CONFIG = {
     if (sel.value !== mt.obraId) { mt.obraId = sel.value; mt.dirty = false; mt.sig = ''; }
     if (!mt.dirty) {
       var d = metradoDe(mt.obraId), s2 = JSON.stringify(d || null);
-      if (s2 !== mt.sig) { mt.sig = s2; mt.itens = d ? clone(d.itens || []) : []; mt.cron = d && d.cron ? Object.assign({}, d.cron) : {}; mt.rev = d ? (Number(d.rev) || 0) : undefined;
+      if (s2 !== mt.sig) { mt.sig = s2; mt.linhas = d ? mtLinhasDe(d, true) : []; mtSync(); mt.cron = d && d.cron ? Object.assign({}, d.cron) : {}; mt.rev = d ? (Number(d.rev) || 0) : undefined;
         document.getElementById('mtCronIni').value = mt.cron.ini || ''; document.getElementById('mtCronFim').value = mt.cron.fim || ''; mtRenderTab(); }
     }
     mtResumo();
@@ -3336,7 +3338,7 @@ window.FIREBASE_CONFIG = {
   function mtAplicar(res, origem) {
     if (!res.itens.length) { window.skipUI.toast(LL('No se encontraron partidas con cantidad. Revise que incluya Cod. Item, Descripción, UNID y Cantidad.', 'Nenhuma partida com quantidade encontrada. Verifique Cod. Item, Descrição, UNID e Quantidade.'), { type: 'error', duration: 7000 }); return; }
     if (mt.itens.length && !confirm(LL('Esto reemplazará los ' + mt.itens.length + ' metrados actuales del proyecto (aún sin guardar). ¿Continuar?', 'Isto substituirá os ' + mt.itens.length + ' metrados atuais do projeto (ainda sem salvar). Continuar?'))) return;
-    mt.itens = res.itens; mt.dirty = true; mtRenderTab(); mtResumo();
+    mt.linhas = res.linhas || linhasDeItens(res.itens); mtSync(); mt.dirty = true; mtRenderTab(); mtResumo();
     document.getElementById('mtColar').classList.add('hide'); document.getElementById('mtTexto').value = '';
     window.skipUI.toast(res.itens.length + LL(' partidas importadas de ', ' partidas importadas de ') + origem + LL('. Revise y pulse “Guardar metrados”.', '. Revise e toque em “Guardar metrados”.'), { type: 'success', duration: 7000 });
   }
@@ -3434,37 +3436,93 @@ window.FIREBASE_CONFIG = {
       mtAplicar(melhor, f.name);
     } catch (e) { window.skipUI.toast(LL('No se pudo leer el archivo (se necesita internet para cargar el lector de Excel). Puede copiar y pegar las filas.', 'Não foi possível ler o arquivo (precisa de internet para carregar o leitor de Excel). Você pode copiar e colar as linhas.'), { type: 'error', duration: 8000 }); }
   };
+  var MT_TIPOS = [['T', 'Título'], ['S1', 'Subtítulo 1'], ['S2', 'Subtítulo 2'], ['S3', 'Subtítulo 3'], ['S4', 'Subtítulo 4'], ['S5', 'Subtítulo 5'], ['A', 'Actividad']];
+  var MT_COR = ['#0f44aa', '#bbd0f0', '#d6e4f7', '#e3edfa', '#eef4fc', '#f6f9fe'];
+  function mtNivel(t) { return t === 'T' ? 0 : (t && t.charAt(0) === 'S' ? Number(t.slice(1)) : -1); }
+  function mtSync() {                            // recalcula o grupo (ruta) de cada atividade a partir da ordem Título/Subtítulos e a lista derivada
+    var pilha = [], its = [];
+    mt.linhas.forEach(function (r) {
+      var n = mtNivel(r.t);
+      if (n >= 0) { pilha = pilha.slice(0, n); pilha.push(String(r.desc || '').trim() || '—'); r._ruta = pilha.join(' › '); }
+      else { r.ruta = pilha.join(' › '); its.push(r); }
+    });
+    mt.itens = its;
+  }
+  function linhasDeItens(itens) {                // estrutura (Título/Subtítulos) a partir do grupo de cada atividade
+    var out = [], prev = [];
+    itens.forEach(function (it) {
+      var partes = it.ruta ? it.ruta.split(' › ') : [], d = 0;
+      while (d < partes.length && d < prev.length && partes[d] === prev[d]) d++;
+      for (var k = d; k < partes.length; k++) out.push({ t: k === 0 ? 'T' : 'S' + Math.min(k, 5), cod: '', desc: partes[k] });
+      prev = partes; out.push(Object.assign({ t: 'A' }, it));
+    });
+    return out;
+  }
+  function mtLinhasDe(d, salvo) {                // linhas editáveis a partir de um documento de metrados
+    var its = clone(d.itens || []), lin = [];
+    if (d.linhas && d.linhas.length) {
+      var mapa = {}, usados = {}; its.forEach(function (i) { mapa[i.cod] = i; });
+      d.linhas.forEach(function (r) {
+        if (r.t === 'A') { var it = mapa[r.cod]; if (it) { usados[r.cod] = 1; lin.push(Object.assign({ t: 'A' }, it)); } }
+        else lin.push({ t: r.t, cod: r.cod || '', desc: r.desc || '' });
+      });
+      its.forEach(function (i) { if (!usados[i.cod]) lin.push(Object.assign({ t: 'A' }, i)); });
+    } else lin = linhasDeItens(its);
+    if (salvo) lin.forEach(function (r) { if (r.t === 'A') r._salvo = true; });
+    return lin;
+  }
   window.mtRenderTab = function () {
     var el = document.getElementById('mtTab'); if (!el) return;
-    var q = norm(document.getElementById('mtBusca').value || ''), n = 0, h = '', ult = null;
-    mt.itens.forEach(function (it, i) {
-      if (q && norm(it.cod + ' ' + it.ruta + ' ' + it.desc).indexOf(q) === -1) return;
-      if (++n > 250) return;
-      if ((it.ruta || '') !== ult) {
-        ult = it.ruta || '';
-        var pt = ult ? ult.split(' › ') : [];
-        var gst = 'background:#e8effb;padding:6px 8px;font-weight:700;color:#0a2a66;font-size:13px';
-        h += '<tr class="mt-grp"><td colspan="6" style="' + gst + ';padding-left:' + (8 + 14 * Math.max(0, pt.length - 1)) + 'px">' + (pt.length ? pt.map(function (x, k) { return (k ? '<span style="font-weight:500"> › </span>' : '') + esc(x); }).join('') : LL('Sin grupo', 'Sem grupo')) + '</td>' +
-          '<td data-mtg="' + esc(ult) + '" style="' + gst + ';text-align:right;white-space:nowrap"></td><td colspan="3" style="' + gst + '"></td></tr>';
+    var q = norm(document.getElementById('mtBusca').value || ''), h = '', n = 0, ai = -1;
+    var selT = function (k, t) { return '<select class="input" style="width:104px;padding:4px" onchange="mtTipo(' + k + ',this.value)">' + MT_TIPOS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === t ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
+    var acc = function (k) { return '<td style="white-space:nowrap"><button type="button" class="btn" data-variant="ghost" data-size="sm" style="padding:2px 5px;min-width:0" title="' + LL('Subir', 'Subir') + '" onclick="mtMove(' + k + ',-1)">▲</button><button type="button" class="btn" data-variant="ghost" data-size="sm" style="padding:2px 5px;min-width:0" title="' + LL('Bajar', 'Descer') + '" onclick="mtMove(' + k + ',1)">▼</button><button type="button" class="btn" data-variant="ghost" data-size="sm" style="padding:2px 5px;min-width:0" title="' + LL('Insertar fila debajo', 'Inserir linha abaixo') + '" onclick="mtIns(' + k + ')">＋</button><button type="button" class="btn" data-variant="ghost" data-size="sm" style="padding:2px 5px;min-width:0" onclick="mtDel(' + k + ')">✕</button></td>'; };
+    mt.linhas.forEach(function (r, k) {
+      var nv = mtNivel(r.t);
+      if (nv < 0) ai++;
+      if (n >= 400) return;
+      if (nv >= 0) {
+        if (q) return; n++;
+        var bg = MT_COR[Math.min(nv, 5)], fg = nv === 0 ? '#fff' : '#0a2a66', st = 'background:' + bg + ';color:' + fg + ';padding:4px 6px';
+        h += '<tr class="mt-grp"><td style="' + st + '">' + selT(k, r.t) + '</td>' +
+          '<td style="' + st + '"><input class="input" style="width:84px" placeholder="Cód." value="' + esc(r.cod || '') + '" onchange="mtEd(' + k + ',\'cod\',this.value)"></td>' +
+          '<td colspan="4" style="' + st + ';padding-left:' + (6 + 16 * nv) + 'px"><input class="input" style="width:100%;font-weight:700" placeholder="' + LL('Nombre del grupo', 'Nome do grupo') + '" value="' + esc(r.desc || '') + '" onchange="mtEd(' + k + ',\'desc\',this.value)"></td>' +
+          '<td data-mtg="' + esc(r._ruta || '') + '" style="' + st + ';text-align:right;white-space:nowrap;font-weight:700"></td><td colspan="2" style="' + st + '"></td>' + acc(k).replace('<td ', '<td style="background:' + bg + ';white-space:nowrap" data-x="1" ').replace('style="white-space:nowrap"', '') + '</tr>';
+        return;
       }
-      h += '<tr><td class="mono text-xs" style="white-space:nowrap">' + esc(it.cod) + '</td>' +
-        '<td class="text-xs"><b>' + esc(it.desc) + '</b></td>' +
-        '<td><input class="input" style="width:150px" title="' + LL('Grupo (use › para subgrupos)', 'Grupo (use › para subgrupos)') + '" value="' + esc(it.ruta || '') + '" onchange="mtEd(' + i + ',\'ruta\',this.value)"></td>' +
-        '<td><input class="input" style="width:64px" value="' + esc(it.un) + '" onchange="mtEd(' + i + ',\'un\',this.value)"></td>' +
-        '<td><input class="input" type="number" step="any" min="0" style="width:110px" value="' + (it.qtd || '') + '" oninput="mtEd(' + i + ',\'qtd\',this.value)"></td>' +
-        '<td><input class="input" type="number" step="any" min="0" style="width:90px" value="' + (it.pu || '') + '" oninput="mtEd(' + i + ',\'pu\',this.value)"></td>' +
-        '<td id="mtv-' + i + '" class="text-xs" style="text-align:right;white-space:nowrap;font-weight:600"></td>' +
-        '<td><input class="input" type="date" style="width:132px" value="' + esc(it.ini || '') + '" onchange="mtEd(' + i + ',\'ini\',this.value)"></td>' +
-        '<td><input class="input" type="date" style="width:132px" value="' + esc(it.fim || '') + '" onchange="mtEd(' + i + ',\'fim\',this.value)"></td>' +
-        '<td><button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="mtDel(' + i + ')">✕</button></td></tr>';
+      if (q && norm(r.cod + ' ' + r.ruta + ' ' + r.desc).indexOf(q) === -1) return; n++;
+      h += '<tr><td>' + selT(k, r.t) + '</td>' +
+        '<td><input class="input mono" style="width:84px" value="' + esc(r.cod || '') + '"' + (r._salvo ? ' readonly title="' + LL('El código de una partida ya guardada no se cambia (los informes están vinculados a él).', 'O código de uma partida já salva não muda (os relatórios estão vinculados a ele).') + '"' : ' onchange="mtEd(' + k + ',\'cod\',this.value)"') + '></td>' +
+        '<td><input class="input" style="width:100%;min-width:130px" value="' + esc(r.desc || '') + '" onchange="mtEd(' + k + ',\'desc\',this.value)">' + (q && r.ruta ? '<div class="text-xs muted">' + esc(r.ruta) + '</div>' : '') + '</td>' +
+        '<td><input class="input" style="width:56px" value="' + esc(r.un) + '" onchange="mtEd(' + k + ',\'un\',this.value)"></td>' +
+        '<td><input class="input" type="number" step="any" min="0" style="width:92px" value="' + (r.qtd || '') + '" oninput="mtEd(' + k + ',\'qtd\',this.value)"></td>' +
+        '<td><input class="input" type="number" step="any" min="0" style="width:76px" value="' + (r.pu || '') + '" oninput="mtEd(' + k + ',\'pu\',this.value)"></td>' +
+        '<td id="mtv-' + ai + '" class="text-xs" style="text-align:right;white-space:nowrap;font-weight:600"></td>' +
+        '<td><input class="input" type="date" style="width:122px;padding:4px" value="' + esc(r.ini || '') + '" onchange="mtEd(' + k + ',\'ini\',this.value)"></td>' +
+        '<td><input class="input" type="date" style="width:122px;padding:4px" value="' + esc(r.fim || '') + '" onchange="mtEd(' + k + ',\'fim\',this.value)"></td>' + acc(k) + '</tr>';
     });
-    el.innerHTML = mt.itens.length ? '<table style="width:100%;border-collapse:collapse"><thead><tr class="text-xs muted" style="text-align:left"><th>Cód.</th><th>' + LL('Actividad', 'Atividade') + '</th><th>' + LL('Grupo', 'Grupo') + '</th><th>UNID</th><th>' + LL('Metrado', 'Metrado') + '</th><th>P.U.</th><th style="text-align:right">' + LL('Valor contrato', 'Valor contrato') + '</th><th>' + LL('Inicio', 'Início') + '</th><th>' + LL('Fin', 'Fim') + '</th><th></th></tr></thead><tbody>' + h + '</tbody></table>' +
-      (n > 250 ? '<p class="text-xs muted" style="padding:8px">' + LL('Mostrando 250 de ' + n + '. Use el buscador.', 'Mostrando 250 de ' + n + '. Use a busca.') + '</p>' : '') : '<p class="muted text-sm" style="padding:12px">—</p>';
+    el.innerHTML = mt.linhas.length ? '<table style="width:100%;border-collapse:collapse"><thead><tr class="text-xs muted" style="text-align:left"><th>' + LL('Tipo', 'Tipo') + '</th><th>Cód.</th><th>' + LL('Descripción', 'Descrição') + '</th><th>UNID</th><th>' + LL('Metrado', 'Metrado') + '</th><th>P.U.</th><th style="text-align:right">' + LL('Valor contrato', 'Valor contrato') + '</th><th>' + LL('Inicio', 'Início') + '</th><th>' + LL('Fin', 'Fim') + '</th><th></th></tr></thead><tbody>' + h + '</tbody></table>' +
+      (n >= 400 ? '<p class="text-xs muted" style="padding:8px">' + LL('Mostrando las primeras 400 filas. Use el buscador.', 'Mostrando as primeiras 400 linhas. Use a busca.') + '</p>' : '') : '<p class="muted text-sm" style="padding:12px">—</p>';
     mtAtualizaTotais();
   };
-  window.mtEd = function (i, f, v) { var it = mt.itens[i]; if (!it) return; it[f] = (f === 'qtd' || f === 'pu') ? (Number(v) || 0) : (f === 'un' ? unidNorm(v) : v);
-    if (f === 'ruta') { it.ruta = String(v || '').split(/\s*[›>]\s*/).filter(Boolean).join(' › '); mtRenderTab(); }
-    if (f === 'ini' || f === 'fim') { it[f] = String(v || ''); } mt.dirty = true; mtResumo(); };
+  window.mtEd = function (k, f, v) {
+    var r = mt.linhas[k]; if (!r) return;
+    if (f === 'qtd' || f === 'pu') r[f] = Number(v) || 0;
+    else if (f === 'un') r.un = unidNorm(v);
+    else r[f] = (f === 'cod' || f === 'desc') ? String(v || '').trim() : String(v || '');
+    mt.dirty = true;
+    if (mtNivel(r.t) >= 0 && f === 'desc') { mtSync(); mtRenderTab(); }
+    mtResumo();
+  };
+  window.mtTipo = function (k, v) { var r = mt.linhas[k]; if (!r) return; r.t = v; mt.dirty = true; mtSync(); mtRenderTab(); mtResumo(); };
+  window.mtMove = function (k, d) { var j = k + d; if (j < 0 || j >= mt.linhas.length) return; var x = mt.linhas[k]; mt.linhas[k] = mt.linhas[j]; mt.linhas[j] = x; mt.dirty = true; mtSync(); mtRenderTab(); mtResumo(); };
+  window.mtIns = function (k) { mt.linhas.splice(k + 1, 0, { t: 'A', cod: '', desc: '', un: 'm³', qtd: 0 }); mt.dirty = true; mtSync(); mtRenderTab(); mtResumo(); };
+  window.mtDel = function (k) { mt.linhas.splice(k, 1); mt.dirty = true; mtSync(); mtRenderTab(); mtResumo(); };
+  window.mtAddLinha = function (tipo) {
+    document.getElementById('mtBusca').value = '';
+    mt.linhas.push(tipo === 'T' ? { t: 'T', cod: '', desc: '' } : { t: 'A', cod: '', desc: '', un: 'm³', qtd: 0 });
+    mt.dirty = true; mtSync(); mtRenderTab(); mtResumo();
+    var tb = document.getElementById('mtTab'); if (tb) tb.scrollTop = tb.scrollHeight;
+  };
   window.mtCron = function (c, v) { mt.cron[c] = v; mt.dirty = true; mtResumo(); };
   window.mtAplicarDatas = function () {
     var a = document.getElementById('mtBIni').value, b = document.getElementById('mtBFim').value;
@@ -3478,26 +3536,20 @@ window.FIREBASE_CONFIG = {
     var id = document.getElementById('mtCopiarDe').value, src = id ? metradoProprio(id) : null;
     if (!src) { window.skipUI.toast(LL('Elija la obra de origen.', 'Escolha a obra de origem.'), { type: 'error' }); return; }
     if (mt.itens.length && !confirm(LL('Esto reemplaza los metrados actuales de esta obra (sin guardar aún). ¿Continuar?', 'Isto substitui os metrados atuais desta obra (ainda sem salvar). Continuar?'))) return;
-    mt.itens = clone(src.itens || []); mt.cron = src.cron ? Object.assign({}, src.cron) : {}; mt.dirty = true;
+    mt.linhas = mtLinhasDe(src, false); mtSync(); mt.cron = src.cron ? Object.assign({}, src.cron) : {}; mt.dirty = true;
     document.getElementById('mtCronIni').value = mt.cron.ini || ''; document.getElementById('mtCronFim').value = mt.cron.fim || '';
     mtRenderTab(); mtResumo(); window.skipUI.toast(LL('Copiado. Ajuste las cantidades y pulse “Guardar metrados”.', 'Copiado. Ajuste as quantidades e toque em “Guardar metrados”.'), { type: 'success', duration: 6000 });
   };
-  window.mtDel = function (i) { mt.itens.splice(i, 1); mt.dirty = true; mtRenderTab(); mtResumo(); };
-  window.mtAddLinha = function () {
-    var cod = prompt(LL('Código de la partida (ej. 1.3.1.2.1.1):', 'Código da partida (ex.: 1.3.1.2.1.1):')); if (!cod) return;
-    var desc = prompt(LL('Descripción:', 'Descrição:')); if (!desc) return;
-    var grp = prompt(LL('Grupo (opcional, ej. MOVIMIENTO DE TIERRAS › Corte):', 'Grupo (opcional, ex.: MOVIMENTO DE TERRA › Corte):')) || '';
-    mt.itens.push({ cod: cod.trim(), desc: desc.trim(), ruta: grp.split(/\s*[›>]\s*/).filter(Boolean).join(' › '), un: 'm³', qtd: 0 }); mt.dirty = true;
-    document.getElementById('mtBusca').value = cod.trim(); mtRenderTab(); mtResumo();
-  };
   window.mtSalvar = async function () {
     if (!mt.obraId) return;
-    var cods = {}, dup = null;
-    mt.itens.forEach(function (it) { if (cods[it.cod]) dup = it.cod; cods[it.cod] = 1; });
+    var cods = {}, dup = null, sem = 0;
+    mt.itens.forEach(function (it) { if (!String(it.cod || '').trim() || !String(it.desc || '').trim()) sem++; if (cods[it.cod]) dup = it.cod; cods[it.cod] = 1; });
+    if (sem) { window.skipUI.toast(LL('Hay ' + sem + ' actividad(es) sin código o sin descripción. Complételas o elimínelas.', 'Há ' + sem + ' atividade(s) sem código ou sem descrição. Complete ou remova.'), { type: 'error', duration: 7000 }); return; }
     if (dup) { window.skipUI.toast(LL('Código repetido: ', 'Código repetido: ') + dup, { type: 'error', duration: 6000 }); return; }
     var o = db.obras.filter(function (x) { return x.id === mt.obraId; })[0] || {};
     var ex = metradoDe(mt.obraId), pp = metradoProprio(mt.obraId);
     var doc = { id: mt.obraId, obraId: mt.obraId, obraNome: o.nome || '', projetoId: o.projetoId || '', projetoNome: o.projetoNome || projNome(o.projetoId), itens: mt.itens.map(function (x) { return { cod: x.cod, desc: x.desc, ruta: x.ruta || '', un: x.un || '', qtd: Number(x.qtd) || 0, pu: Number(x.pu) || 0, ini: x.ini || '', fim: x.fim || '' }; }) };
+    doc.linhas = mt.linhas.map(function (r) { return r.t === 'A' ? { t: 'A', cod: r.cod } : { t: r.t, cod: r.cod || '', desc: r.desc || '' }; });
     if (mt.cron && (mt.cron.ini || mt.cron.fim)) doc.cron = { ini: mt.cron.ini || '', fim: mt.cron.fim || '' };
     if (ex && ex.dash) doc.dash = ex.dash;
     var r = await gravar('metrados', doc, pp ? (Number(pp.rev) || 0) : undefined);
@@ -3508,7 +3560,7 @@ window.FIREBASE_CONFIG = {
     if (!confirm(LL('¿Vaciar los metrados contratados de esta obra?', 'Esvaziar os metrados contratados desta obra?'))) return;
     var ex = metradoProprio(mt.obraId);
     if (ex) { var ok = await remover('metrados', mt.obraId, Number(ex.rev) || 0); if (!ok) return; }
-    mt.itens = []; mt.dirty = false; mt.sig = ''; renderMetrados();
+    mt.itens = []; mt.linhas = []; mt.dirty = false; mt.sig = ''; renderMetrados();
   };
 
 
@@ -3524,8 +3576,8 @@ window.FIREBASE_CONFIG = {
   function cmbPos() {
     var pn = document.getElementById('cmbPanel'), btn = cmbAberto != null ? document.getElementById('cmbBtn-' + cmbAberto) : null; if (!pn || !btn) return;
     var r = btn.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
-    var w = Math.min(Math.max(r.width, 380), vw - 16, 760), left = Math.max(8, Math.min(r.left, vw - w - 8));
-    var esB = vh - r.bottom - 8, esA = r.top - 8, abaixo = esB >= 300 || esB >= esA, h = Math.max(160, Math.min(460, abaixo ? esB : esA));
+    var w = Math.min(Math.max(r.width, 720), vw - 16, 1040), left = Math.max(8, Math.min(r.left, vw - w - 8));
+    var esB = vh - r.bottom - 8, esA = r.top - 8, abaixo = esB >= 300 || esB >= esA, h = Math.max(200, Math.min(620, abaixo ? esB : esA));
     pn.style.left = left + 'px'; pn.style.width = w + 'px'; pn.style.maxHeight = h + 'px';
     if (abaixo) { pn.style.top = (r.bottom + 4) + 'px'; pn.style.bottom = 'auto'; } else { pn.style.bottom = (vh - r.top + 4) + 'px'; pn.style.top = 'auto'; }
   }
@@ -3651,7 +3703,7 @@ window.FIREBASE_CONFIG = {
         '<div class="row between items-center mb-2"><strong>' + t('atividade') + ' ' + (i + 1) + '</strong>' +
         '<button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="rmAtiv(' + i + ')">✕</button></div>' +
         '<div class="shell-grid cols-3 gap-2">' +
-        '<div class="field"><label>' + t('nome') + '</label>' + (temMetrado
+        '<div class="field" style="grid-column:1/-1"><label>' + t('nome') + '</label>' + (temMetrado
           ? '<div class="cmb"><select class="input" style="display:none" data-k="ativ" data-i="' + i + '" data-f="sel">' + opcoesAtiv(a) + '</select>' +
             '<button type="button" class="input cmb-btn" id="cmbBtn-' + i + '" title="' + esc(cmbRotulo(a)) + '" onclick="cmbAbrir(' + i + ')"><span>' + esc(cmbRotulo(a)) + '</span><i>▾</i></button></div>' +
             (a.outra ? '<input class="input mt-1" data-k="ativ" data-i="' + i + '" data-f="nome" placeholder="' + LL('¿Qué actividad fue?', 'Qual foi a atividade?') + '" value="' + esc(a.nome) + '">' : '')
@@ -4465,6 +4517,7 @@ window.FIREBASE_CONFIG = {
     var pid = dashModelo.obraId, ex = metradoDe(pid), pp = metradoProprio(pid), cfg = cfgEfetiva(pid);
     var doc = { id: pid, obraId: pid, obraNome: dashModelo.obra || '', projetoId: dashModelo.projetoId || '', projetoNome: dashModelo.projeto || '', itens: ex ? (ex.itens || []) : [], dash: clone(cfg) };
     if (ex && ex.cron) doc.cron = ex.cron;
+    if (ex && ex.linhas) doc.linhas = ex.linhas;
     var r = await gravar('metrados', doc, pp ? (Number(pp.rev) || 0) : undefined);
     if (r) { dashCfgLocal = null; window.skipUI.toast(LL('Dashboard guardado para esta obra.', 'Dashboard salvo para esta obra.'), { type: 'success' }); renderDashCfg(); renderDash(); }
   };
