@@ -17,7 +17,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Informe de Avance de Obra · v14.5 · Alupar</title>
+<title>Informe de Avance de Obra · v15.1 · Alupar</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1312,7 +1312,7 @@ html.restaurando #viewLogin { display: none !important; }
     </form>
     <p class="text-sm mt-3 text-center"><a href="#" onclick="event.preventDefault(); iadEsqueci();" id="lnkForgot">Olvidé mi contraseña</a></p>
     <div class="sync-login" id="loginSync">☁️ …</div>
-    <div class="rodape-versao">v14.5</div>
+    <div class="rodape-versao">v15.1</div>
   </div>
 </section>
 
@@ -1323,7 +1323,7 @@ html.restaurando #viewLogin { display: none !important; }
       <div class="row items-center gap-2">
         <img class="brand-logo" src="alupar_branco.png" alt="Alupar">
         <div>
-        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v14.5</span></div>
+        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.1</span></div>
         </div>
       </div>
       <div class="row items-center gap-3">
@@ -1343,12 +1343,14 @@ html.restaurando #viewLogin { display: none !important; }
       <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
       <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
       <button type="button" data-nav="catalogo" onclick="go('catalogo')">Catálogo</button>
+      <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">Metrados</button>
       <button type="button" data-nav="admin" onclick="go('admin')" id="navAdmin">Admin</button>
     </nav>
     <nav class="nav-bar" aria-label="Navegación">
       <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
       <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
       <button type="button" data-nav="catalogo" onclick="go('catalogo')">Catálogo</button>
+      <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">Metrados</button>
       <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminM">Admin</button>
     </nav>
 
@@ -1428,39 +1430,6 @@ html.restaurando #viewLogin { display: none !important; }
                 <button class="btn" data-size="sm" onclick="addObra()" id="btnAddObra">+ Agregar obra</button>
               </div>
               <div id="listaObras"></div>
-            </section>
-          </div>
-          <div class="card hide" id="secMetrados" style="grid-column: 1 / -1">
-            <header><h3>📑 Metrados contratados <span class="badge" data-variant="secondary">Solo admin</span></h3>
-              <p class="muted text-xs" id="mtAyuda">Cantidades del contrato de cada proyecto. Las actividades de los informes se eligen de esta lista y son la base del % del Dashboard.</p></header>
-            <section>
-              <div class="field"><label for="mtObra">Proyecto</label><select class="input" id="mtObra" onchange="mtTrocarObra()"></select></div>
-              <p class="text-sm mt-2" id="mtResumo"></p>
-              <div class="row gap-3 mt-2" style="flex-wrap:wrap">
-                <div class="field"><label class="text-xs" for="mtCronIni">Inicio de la obra (plazo)</label><input type="date" class="input" id="mtCronIni" onchange="mtCron('ini',this.value)"></div>
-                <div class="field"><label class="text-xs" for="mtCronFim">Fin de la obra (plazo)</label><input type="date" class="input" id="mtCronFim" onchange="mtCron('fim',this.value)"></div>
-              </div>
-              <details class="mt-2"><summary class="text-sm" style="cursor:pointer">📅 Fechas programadas de las partidas (Inicio / Fin)</summary>
-                <p class="text-xs muted mt-1">Salen del cronograma y sirven para calcular el % planificado (avance lineal entre Inicio y Fin). Pueden venir en el Excel (columnas “Inicio” y “Fin”), editarse en la tabla, o aplicarse en bloque a las partidas que muestra el buscador.</p>
-                <div class="row gap-2 mt-1" style="flex-wrap:wrap;align-items:center"><input type="date" class="input" id="mtBIni" style="width:150px"><span>→</span><input type="date" class="input" id="mtBFim" style="width:150px"><button type="button" class="btn" data-size="sm" onclick="mtAplicarDatas()">Aplicar a las partidas filtradas</button></div>
-              </details>
-              <p class="text-xs hide" id="mtErroRegras" style="color:#b42318">⚠️ No se pudo leer/guardar la colección “metrados”: publique el nuevo archivo firestore.rules en Firebase.</p>
-              <div class="row gap-2 mt-2 mb-2" style="flex-wrap:wrap">
-                <button type="button" class="btn" data-size="sm" onclick="mtToggleColar()">📋 Pegar desde Excel</button>
-                <label class="btn" data-variant="outline" data-size="sm" style="cursor:pointer">📎 Subir archivo .xlsx<input type="file" id="mtArq" accept=".xlsx,.xls,.csv" hidden onchange="mtArquivo(this)"></label>
-                <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtAddLinha()">＋ Partida manual</button>
-              </div>
-              <div id="mtColar" class="hide mb-2">
-                <p class="text-xs muted mb-1">En Excel seleccione las filas de la planilla (con los encabezados Cod. Item, Descripción, UNID, Cantidad), cópielas (Ctrl+C) y péguelas aquí.</p>
-                <textarea class="input" id="mtTexto" rows="6" placeholder="Cod. Item  Descripción  UNID  Cantidad ..."></textarea>
-                <button type="button" class="btn mt-1" data-size="sm" onclick="mtProcessar()">Procesar</button>
-              </div>
-              <input class="input mb-2" id="mtBusca" placeholder="Buscar partida (código o descripción)…" oninput="mtRenderTab()">
-              <div id="mtTab" style="max-height: 440px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius)"></div>
-              <div class="row gap-2 mt-2" style="flex-wrap:wrap">
-                <button type="button" class="btn" id="mtSalvar" onclick="mtSalvar()">💾 Guardar metrados</button>
-                <button type="button" class="btn" data-variant="outline" onclick="mtLimpar()">🗑️ Vaciar este proyecto</button>
-              </div>
             </section>
           </div>
           <div class="card hide" id="secImportar">
@@ -1609,6 +1578,43 @@ html.restaurando #viewLogin { display: none !important; }
       </section>
 
       <!-- DETALHE INFORME -->
+      <section id="vMetrados" class="hide">
+        <div class="mb-3"><h2 class="font-bold" style="font-size:24px;margin:0">Metrados</h2><p class="muted text-sm">Metrados contratados de cada obra (solo admin).</p></div>
+          <div class="card" id="secMetrados">
+            <header><h3>📑 Metrados contratados <span class="badge" data-variant="secondary">Solo admin</span></h3>
+              <p class="muted text-xs" id="mtAyuda">Cantidades del contrato de cada obra. Las actividades de los informes de esa obra se eligen de esta lista y son la base del % del Dashboard.</p></header>
+            <section>
+              <div class="field"><label for="mtObra">Obra</label><select class="input" id="mtObra" onchange="mtTrocarObra()"></select></div>
+              <div class="row gap-2 mt-2" style="flex-wrap:wrap;align-items:center"><select class="input" id="mtCopiarDe" style="max-width:340px"></select><button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtCopiarObra()">📄 Copiar metrados de esa obra</button></div>
+              <p class="text-sm mt-2" id="mtResumo"></p>
+              <div class="row gap-3 mt-2" style="flex-wrap:wrap">
+                <div class="field"><label class="text-xs" for="mtCronIni">Inicio de la obra (plazo)</label><input type="date" class="input" id="mtCronIni" onchange="mtCron('ini',this.value)"></div>
+                <div class="field"><label class="text-xs" for="mtCronFim">Fin de la obra (plazo)</label><input type="date" class="input" id="mtCronFim" onchange="mtCron('fim',this.value)"></div>
+              </div>
+              <details class="mt-2"><summary class="text-sm" style="cursor:pointer">📅 Fechas programadas de las partidas (Inicio / Fin)</summary>
+                <p class="text-xs muted mt-1">Salen del cronograma y sirven para calcular el % planificado (avance lineal entre Inicio y Fin). Pueden venir en el Excel (columnas “Inicio” y “Fin”), editarse en la tabla, o aplicarse en bloque a las partidas que muestra el buscador.</p>
+                <div class="row gap-2 mt-1" style="flex-wrap:wrap;align-items:center"><input type="date" class="input" id="mtBIni" style="width:150px"><span>→</span><input type="date" class="input" id="mtBFim" style="width:150px"><button type="button" class="btn" data-size="sm" onclick="mtAplicarDatas()">Aplicar a las partidas filtradas</button></div>
+              </details>
+              <p class="text-xs hide" id="mtErroRegras" style="color:#b42318">⚠️ No se pudo leer/guardar la colección “metrados”: publique el nuevo archivo firestore.rules en Firebase.</p>
+              <div class="row gap-2 mt-2 mb-2" style="flex-wrap:wrap">
+                <button type="button" class="btn" data-size="sm" onclick="mtToggleColar()">📋 Pegar desde Excel</button>
+                <label class="btn" data-variant="outline" data-size="sm" style="cursor:pointer">📎 Subir archivo .xlsx<input type="file" id="mtArq" accept=".xlsx,.xls,.csv" hidden onchange="mtArquivo(this)"></label>
+                <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtAddLinha()">＋ Partida manual</button>
+              </div>
+              <div id="mtColar" class="hide mb-2">
+                <p class="text-xs muted mb-1">En Excel seleccione las filas de la planilla (con los encabezados Cod. Item, Descripción, UNID, Cantidad), cópielas (Ctrl+C) y péguelas aquí.</p>
+                <textarea class="input" id="mtTexto" rows="6" placeholder="Cod. Item  Descripción  UNID  Cantidad ..."></textarea>
+                <button type="button" class="btn mt-1" data-size="sm" onclick="mtProcessar()">Procesar</button>
+              </div>
+              <input class="input mb-2" id="mtBusca" placeholder="Buscar partida (código o descripción)…" oninput="mtRenderTab()">
+              <div id="mtTab" style="max-height: 440px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius)"></div>
+              <div class="row gap-2 mt-2" style="flex-wrap:wrap">
+                <button type="button" class="btn" id="mtSalvar" onclick="mtSalvar()">💾 Guardar metrados</button>
+                <button type="button" class="btn" data-variant="outline" onclick="mtLimpar()">🗑️ Vaciar esta obra</button>
+              </div>
+            </section>
+          </div>
+      </section>
       <section id="vDash" class="hide">
         <div class="row between items-center mb-3" style="flex-wrap:wrap;gap:10px">
           <div><h2 class="font-bold" style="font-size:24px;margin:0">Dashboard</h2><p class="muted text-sm" id="dashSub"></p></div>
@@ -1654,6 +1660,7 @@ html.restaurando #viewLogin { display: none !important; }
     <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
       <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
     <button type="button" data-nav="catalogo" onclick="go('catalogo')">Catálogo</button>
+    <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">Metrados</button>
     <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminB">Admin</button>
   </nav>
 
@@ -1684,7 +1691,7 @@ html.restaurando #viewLogin { display: none !important; }
 </div>
 
 <div class="seal-erro" id="sealErro" role="alert">Error de script</div>
-<div class="rodape-versao hide" id="diagAdmin">v14.5</div>
+<div class="rodape-versao hide" id="diagAdmin">v15.1</div>
 
 <script>
 /* ===================== CONFIGURAÇÃO DO FIREBASE (edite aqui) =====================
@@ -1789,7 +1796,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "14.5";
+  var APP_VERSION = "15.1";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2105,7 +2112,7 @@ window.FIREBASE_CONFIG = {
   function renderDados() {
     atualizarBadge();
     var diag = document.getElementById('diagAdmin');
-    if (diag) diag.textContent = 'v14.5 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
+    if (diag) diag.textContent = 'v15.1 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
     if (!sessao) return;
     refreshSessao();
     if (!sessao) return;
@@ -2216,24 +2223,33 @@ window.FIREBASE_CONFIG = {
       sessao.papel = papel; sessao.nome = u.nome; sessao.permissoes = perms;
       document.getElementById('userName').textContent = sessao.nome + ' · ' + sessao.papel;
       aplicarPermissoes();
-      if ((visivel('vAdmin') && papel !== 'admin') || (visivel('vCatalogo') && !temPerm('gerir_catalogo'))) go('inicio');
+      if ((visivel('vAdmin') && papel !== 'admin') || (visivel('vCatalogo') && !temPerm('gerir_catalogo')) || (visivel('vMetrados') && !temPerm('gerir_metrados')) || (visivel('vDash') && !temPerm('ver_dashboard'))) go('inicio');
     }
   }
 
-  var PERM_KEYS = ['ver_informes', 'criar_informes', 'editar_informes', 'gerir_catalogo', 'gerir_obras', 'gerir_usuarios'];
+  var PERM_KEYS = ['ver_informes', 'criar_informes', 'editar_informes', 'ver_dashboard', 'gerir_metrados', 'personalizar_dashboard', 'gerir_catalogo', 'gerir_obras', 'gerir_usuarios'];
+  var PERM_MARCA = 'v15';                        // marca "permissões já revisadas na v15" (guardada junto; não aparece na tela)
   var PERM_LABELS = {
     ver_informes: 'Ver informes', criar_informes: 'Crear informes', editar_informes: 'Editar informes',
+    ver_dashboard: 'Ver Dashboard (y exportar imagen)', gerir_metrados: 'Gestionar metrados contratados', personalizar_dashboard: 'Personalizar el Dashboard',
     gerir_catalogo: 'Gestionar catálogo', gerir_obras: 'Gestionar obras y proyectos', gerir_usuarios: 'Gestionar usuarios'
   };
   var PERM_PADRAO = {
     admin: PERM_KEYS.slice(),
-    editor: ['ver_informes', 'criar_informes', 'editar_informes', 'gerir_catalogo'],
-    leitor: ['ver_informes']
+    editor: ['ver_informes', 'criar_informes', 'editar_informes', 'ver_dashboard', 'gerir_catalogo'],
+    leitor: ['ver_informes', 'ver_dashboard']
   };
 
   function permsDe(usr, papel, isAdminMail) {
     if (isAdminMail) return PERM_KEYS.slice();
-    if (usr && Array.isArray(usr.permissoes)) return usr.permissoes.slice();
+    if (usr && Array.isArray(usr.permissoes)) {
+      var a = usr.permissoes.slice();
+      if (a.indexOf(PERM_MARCA) === -1) {          // usuário gravado antes da v15: mantém o que ele já podia fazer
+        if (a.indexOf('ver_informes') !== -1 && a.indexOf('ver_dashboard') === -1) a.push('ver_dashboard');
+        if (papel === 'admin') ['gerir_metrados', 'personalizar_dashboard'].forEach(function (k) { if (a.indexOf(k) === -1) a.push(k); });
+      }
+      return a.filter(function (k) { return k !== PERM_MARCA; });
+    }
     return (PERM_PADRAO[papel] || []).slice();
   }
   function temPerm(p) {
@@ -2254,20 +2270,23 @@ window.FIREBASE_CONFIG = {
   function permsMarcadas(container) {
     var out = [];
     container.querySelectorAll('.uPerm').forEach(function (c) { if (c.checked) out.push(c.value); });
+    out.push(PERM_MARCA);
     return out;
   }
 
   function aplicarPermissoes() {
     var isAdmin = sessao && sessao.papel === 'admin';
     var podeVer = temPerm('ver_informes');
-    document.querySelectorAll('[data-nav="inicio"], [data-nav="dashboard"]').forEach(function (b) { b.classList.toggle('hide', !podeVer); });
+    document.querySelectorAll('[data-nav="inicio"]').forEach(function (b) { b.classList.toggle('hide', !podeVer); });
+    document.querySelectorAll('[data-nav="dashboard"]').forEach(function (b) { b.classList.toggle('hide', !temPerm('ver_dashboard')); });
     document.querySelectorAll('[data-nav="catalogo"]').forEach(function (b) { b.classList.toggle('hide', !temPerm('gerir_catalogo')); });
     ['navAdmin', 'navAdminM', 'navAdminB'].forEach(function (id) {
       var el = document.getElementById(id); if (el) el.classList.toggle('hide', !isAdmin);
     });
     document.getElementById('btnNovo').classList.toggle('hide', !temPerm('criar_informes'));
     document.getElementById('secUsuarios').classList.toggle('hide', !(isAdmin && temPerm('gerir_usuarios')));
-    document.getElementById('secMetrados').classList.toggle('hide', !isAdmin);
+    document.querySelectorAll('[data-nav="metrados"]').forEach(function (b) { b.classList.toggle('hide', !temPerm('gerir_metrados')); });
+    document.getElementById('secMetrados').classList.toggle('hide', !temPerm('gerir_metrados'));
     document.getElementById('secProjetos').classList.toggle('hide', !temPerm('gerir_obras'));
     document.getElementById('secObras').classList.toggle('hide', !temPerm('gerir_obras'));
     document.getElementById('vInicio').querySelector('.row.gap-2.mb-3').classList.toggle('hide', !podeVer);
@@ -2313,15 +2332,17 @@ window.FIREBASE_CONFIG = {
     document.querySelectorAll('[data-nav="inicio"]').forEach(function (b) { b.textContent = t('inicio'); });
     document.querySelectorAll('[data-nav="catalogo"]').forEach(function (b) { b.textContent = t('catalogo'); });
     document.querySelectorAll('[data-nav="dashboard"]').forEach(function (b) { b.textContent = 'Dashboard'; });
+    document.querySelectorAll('[data-nav="metrados"]').forEach(function (b) { b.textContent = 'Metrados'; });
     document.getElementById('vazioInformes').textContent = t('vazio');
   }
 
   // ---------- Navegação ----------
   window.go = function (v) {
-    ['vInicio', 'vCatalogo', 'vAdmin', 'vNovo', 'vDetalhe', 'vDash'].forEach(function (id) {
+    if ((v === 'metrados' && !temPerm('gerir_metrados')) || (v === 'dashboard' && !temPerm('ver_dashboard')) || (v === 'catalogo' && !temPerm('gerir_catalogo')) || (v === 'admin' && !(sessao && sessao.papel === 'admin'))) v = 'inicio';
+    ['vInicio', 'vCatalogo', 'vAdmin', 'vNovo', 'vDetalhe', 'vDash', 'vMetrados'].forEach(function (id) {
       document.getElementById(id).classList.add('hide');
     });
-    var map = { inicio: 'vInicio', catalogo: 'vCatalogo', admin: 'vAdmin', novo: 'vNovo', detalhe: 'vDetalhe', dashboard: 'vDash' };
+    var map = { inicio: 'vInicio', catalogo: 'vCatalogo', admin: 'vAdmin', novo: 'vNovo', detalhe: 'vDetalhe', dashboard: 'vDash', metrados: 'vMetrados' };
     document.getElementById(map[v]).classList.remove('hide');
     document.querySelectorAll('[data-nav]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-nav') === v);
@@ -2331,6 +2352,7 @@ window.FIREBASE_CONFIG = {
     if (v === 'catalogo') renderCatalogo();
     if (v === 'admin') renderAdmin();
     if (v === 'dashboard') renderDash();
+    if (v === 'metrados') renderMetrados();
     verificarVersao(false);
   };
 
@@ -2595,7 +2617,6 @@ window.FIREBASE_CONFIG = {
   var adminPendente = false;
   function renderAdmin() {
     renderProjetosObras();
-    renderMetrados();
     atualizarCardImportar();
     var u = document.getElementById('listaUsuarios');
     // não redesenha a lista de usuários enquanto um painel de permisos está aberto (evita perder o que está sendo marcado)
@@ -2646,6 +2667,7 @@ window.FIREBASE_CONFIG = {
     if (!u) return;
     var marcadas = [];
     document.querySelectorAll('.pp-' + id).forEach(function (c) { if (c.checked) marcadas.push(c.value); });
+    marcadas.push(PERM_MARCA);
     var nu = clone(u);
     nu.permissoes = marcadas;
     nu.acessoTotal = document.querySelector('input[name="sc-' + id + '"]:checked').value === 'todos';
@@ -2803,7 +2825,7 @@ window.FIREBASE_CONFIG = {
     var u = db.usuarios.filter(function (x) { return x.id === id; })[0];
     if (!u) return;
     var nu = clone(u); nu.papel = papel;
-    nu.permissoes = (PERM_PADRAO[papel] || []).slice();   // ao trocar o papel, valem as permissões padrão dele
+    nu.permissoes = (PERM_PADRAO[papel] || []).concat([PERM_MARCA]);   // ao trocar o papel, valem as permissões padrão dele
     await gravar('usuarios', nu, Number(u.rev) || 0);
     renderAdmin();
   };
@@ -3037,7 +3059,7 @@ window.FIREBASE_CONFIG = {
     renderEditor(); window.atualizarPreview();
     window.skipUI.toast(LL('Copiado del informe del ', 'Copiado do relatório de ') + fmtData(inf.data) + ' (' + editAtiv.length + ' ' + LL('actividades', 'atividades') + ')', { type: 'success', duration: 5000 });
   };
-  window.aoMudarObra = function () { window.ultManual = false; renderContr(); try { recalcTodasAtiv(); } catch (e) {} window.atualizarPreview(); };
+  window.aoMudarObra = function () { window.ultManual = false; renderContr(); try { renderAtividades(); } catch (e) {} window.atualizarPreview(); };
   window.toggleContr = function (el) {
     var box = document.getElementById('boxContr'), v = el.value;
     if (v === 'all') contrSel = box._lista.slice();
@@ -3124,7 +3146,14 @@ window.FIREBASE_CONFIG = {
   // =====================================================================
   //  METRADOS CONTRATADOS (admin) — base do % de avance
   // =====================================================================
-  function metradoDe(obraId) { var a = db.metrados || []; for (var i = 0; i < a.length; i++) if (a[i].id === obraId) return a[i]; return null; }
+  function metradoDe(obraId) {                   // metrado contratado DA OBRA (se ainda não tiver, usa o antigo do projeto, só leitura até salvar)
+    var a = db.metrados || [], i;
+    for (i = 0; i < a.length; i++) if (a[i].id === obraId) return a[i];
+    var ob = (db.obras || []).filter(function (o) { return o.id === obraId; })[0];
+    if (ob && ob.projetoId) for (i = 0; i < a.length; i++) if (a[i].id === ob.projetoId && !a[i].obraId) return a[i];
+    return null;
+  }
+  function metradoProprio(obraId) { var m = metradoDe(obraId); return m && m.id === obraId ? m : null; }   // só o documento da própria obra (para saber a revisão)
   function itemRuta(it) { return it.ruta ? it.ruta + ' › ' + it.desc : it.desc; }
   function itemLabel(it) { return it.cod + ' · ' + itemRuta(it); }
   function itemNome(it) {                       // nome curto e único que vai para a atividade
@@ -3228,14 +3257,18 @@ window.FIREBASE_CONFIG = {
   }
 
   var mt = { obraId: '', itens: [], rev: undefined, dirty: false, sig: '', cron: {} };
-  function mtObras() { return db.projetos.slice().sort(function (a, b) { return String(a.nome).localeCompare(String(b.nome)); }); }
+  function projNome(id) { var p = (db.projetos || []).filter(function (x) { return x.id === id; })[0]; return p ? p.nome : ''; }
+  function mtRotulo(o) { return (o.projetoNome || projNome(o.projetoId) || '—') + ' › ' + o.nome; }
+  function mtObras() { return db.obras.slice().sort(function (a, b) { return mtRotulo(a).localeCompare(mtRotulo(b)); }); }
   function renderMetrados() {
     var card = document.getElementById('secMetrados');
-    if (!card || card.classList.contains('hide') && !(sessao && sessao.papel === 'admin')) return;
+    if (!card || !temPerm('gerir_metrados')) return;
     var sel = document.getElementById('mtObra'), obras = mtObras();
-    var sig = obras.map(function (o) { return o.id + o.nome; }).join('|');
+    var sig = obras.map(function (o) { return o.id + mtRotulo(o); }).join('|') + '#' + (db.metrados || []).map(function (x) { return x.id + ((x.itens || []).length ? 1 : 0); }).join(',');
     if (sel.getAttribute('data-sig') !== sig) {
-      sel.innerHTML = obras.map(function (o) { return '<option value="' + o.id + '">' + esc(o.nome) + '</option>'; }).join('') || '<option value="">—</option>';
+      sel.innerHTML = obras.map(function (o) { return '<option value="' + o.id + '">' + esc(mtRotulo(o)) + '</option>'; }).join('') || '<option value="">—</option>';
+      var cp = document.getElementById('mtCopiarDe');
+      cp.innerHTML = '<option value="">' + LL('— Copiar de otra obra —', '— Copiar de outra obra —') + '</option>' + obras.filter(function (o) { var m = metradoProprio(o.id); return m && (m.itens || []).length; }).map(function (o) { return '<option value="' + o.id + '">' + esc(mtRotulo(o)) + '</option>'; }).join('');
       sel.setAttribute('data-sig', sig);
       if (mt.obraId && obras.some(function (o) { return o.id === mt.obraId; })) sel.value = mt.obraId;
     }
@@ -3250,7 +3283,7 @@ window.FIREBASE_CONFIG = {
   }
   function mtResumo() {
     var el = document.getElementById('mtResumo'); if (!el) return;
-    el.textContent = (mt.itens.length ? mt.itens.length + ' ' + LL('partidas con metrado', 'partidas com metrado') : LL('Sin metrados registrados para este proyecto.', 'Sem metrados registrados para este projeto.')) + (mt.dirty ? ' · ⚠️ ' + LL('cambios sin guardar', 'alterações não salvas') : '');
+    el.textContent = (mt.itens.length ? mt.itens.length + ' ' + LL('partidas con metrado', 'partidas com metrado') : LL('Sin metrados registrados para esta obra.', 'Sem metrados registrados para esste projeto.')) + (mt.dirty ? ' · ⚠️ ' + LL('cambios sin guardar', 'alterações não salvas') : '');
   }
   window.mtTrocarObra = function () {
     if (mt.dirty && !confirm(LL('Hay cambios sin guardar. ¿Descartarlos?', 'Há alterações não salvas. Descartar?'))) { document.getElementById('mtObra').value = mt.obraId; return; }
@@ -3312,6 +3345,14 @@ window.FIREBASE_CONFIG = {
     mt.dirty = true; mtRenderTab(); mtResumo();
     window.skipUI.toast(n + LL(' partidas con fechas aplicadas. Pulse “Guardar metrados”.', ' partidas com datas aplicadas. Toque em “Guardar metrados”.'), { type: 'success', duration: 6000 });
   };
+  window.mtCopiarObra = function () {
+    var id = document.getElementById('mtCopiarDe').value, src = id ? metradoProprio(id) : null;
+    if (!src) { window.skipUI.toast(LL('Elija la obra de origen.', 'Escolha a obra de origem.'), { type: 'error' }); return; }
+    if (mt.itens.length && !confirm(LL('Esto reemplaza los metrados actuales de esta obra (sin guardar aún). ¿Continuar?', 'Isto substitui os metrados atuais desta obra (ainda sem salvar). Continuar?'))) return;
+    mt.itens = clone(src.itens || []); mt.cron = src.cron ? Object.assign({}, src.cron) : {}; mt.dirty = true;
+    document.getElementById('mtCronIni').value = mt.cron.ini || ''; document.getElementById('mtCronFim').value = mt.cron.fim || '';
+    mtRenderTab(); mtResumo(); window.skipUI.toast(LL('Copiado. Ajuste las cantidades y pulse “Guardar metrados”.', 'Copiado. Ajuste as quantidades e toque em “Guardar metrados”.'), { type: 'success', duration: 6000 });
+  };
   window.mtDel = function (i) { mt.itens.splice(i, 1); mt.dirty = true; mtRenderTab(); mtResumo(); };
   window.mtAddLinha = function () {
     var cod = prompt(LL('Código de la partida (ej. 1.3.1.2.1.1):', 'Código da partida (ex.: 1.3.1.2.1.1):')); if (!cod) return;
@@ -3324,27 +3365,27 @@ window.FIREBASE_CONFIG = {
     var cods = {}, dup = null;
     mt.itens.forEach(function (it) { if (cods[it.cod]) dup = it.cod; cods[it.cod] = 1; });
     if (dup) { window.skipUI.toast(LL('Código repetido: ', 'Código repetido: ') + dup, { type: 'error', duration: 6000 }); return; }
-    var o = db.projetos.filter(function (x) { return x.id === mt.obraId; })[0] || {};
-    var ex = metradoDe(mt.obraId);
-    var doc = { id: mt.obraId, projetoId: mt.obraId, projetoNome: o.nome || '', itens: mt.itens.map(function (x) { return { cod: x.cod, desc: x.desc, ruta: x.ruta || '', un: x.un || '', qtd: Number(x.qtd) || 0, pu: Number(x.pu) || 0, ini: x.ini || '', fim: x.fim || '' }; }) };
+    var o = db.obras.filter(function (x) { return x.id === mt.obraId; })[0] || {};
+    var ex = metradoDe(mt.obraId), pp = metradoProprio(mt.obraId);
+    var doc = { id: mt.obraId, obraId: mt.obraId, obraNome: o.nome || '', projetoId: o.projetoId || '', projetoNome: o.projetoNome || projNome(o.projetoId), itens: mt.itens.map(function (x) { return { cod: x.cod, desc: x.desc, ruta: x.ruta || '', un: x.un || '', qtd: Number(x.qtd) || 0, pu: Number(x.pu) || 0, ini: x.ini || '', fim: x.fim || '' }; }) };
     if (mt.cron && (mt.cron.ini || mt.cron.fim)) doc.cron = { ini: mt.cron.ini || '', fim: mt.cron.fim || '' };
     if (ex && ex.dash) doc.dash = ex.dash;
-    var r = await gravar('metrados', doc, ex ? (Number(ex.rev) || 0) : undefined);
+    var r = await gravar('metrados', doc, pp ? (Number(pp.rev) || 0) : undefined);
     if (r) { mt.dirty = false; mt.sig = ''; renderMetrados(); window.skipUI.toast(LL('Metrados guardados.', 'Metrados salvos.'), { type: 'success' }); }
   };
   window.mtLimpar = async function () {
     if (!mt.obraId) return;
-    if (!confirm(LL('¿Vaciar los metrados contratados de este proyecto?', 'Esvaziar os metrados contratados deste projeto?'))) return;
-    var ex = metradoDe(mt.obraId);
+    if (!confirm(LL('¿Vaciar los metrados contratados de esta obra?', 'Esvaziar os metrados contratados desta obra?'))) return;
+    var ex = metradoProprio(mt.obraId);
     if (ex) { var ok = await remover('metrados', mt.obraId, Number(ex.rev) || 0); if (!ok) return; }
     mt.itens = []; mt.dirty = false; mt.sig = ''; renderMetrados();
   };
 
 
-  function projForm() { var s = document.getElementById('fProjeto'); return s ? s.value : ''; }
-  function itemVinc(a) { return a && a.itemCod ? itemPorCod(projForm(), a.itemCod) : null; }
+  function obraForm() { var s = document.getElementById('fObra'); return s ? s.value : ''; }
+  function itemVinc(a) { return a && a.itemCod ? itemPorCod(obraForm(), a.itemCod) : null; }
   function opcoesAtiv(a) {                       // lista suspensa: partidas do contrato (agrupadas) + "Otras actividades"
-    var its = (metradoDe(projForm()) || {}).itens || [], grupos = [], mapa = {};
+    var its = (metradoDe(obraForm()) || {}).itens || [], grupos = [], mapa = {};
     its.forEach(function (it) { var g = it.ruta || '—'; if (!mapa[g]) { mapa[g] = []; grupos.push(g); } mapa[g].push(it); });
     var sel = a.outra ? '__outra' : (a.itemCod || '');
     return '<option value=""' + (sel === '' ? ' selected' : '') + '>' + LL('— Seleccione la actividad —', '— Selecione a atividade —') + '</option>' +
@@ -3357,11 +3398,11 @@ window.FIREBASE_CONFIG = {
   }
   function hintAtiv(a) {
     var it = itemVinc(a); if (!it) return '';
-    var adm = sessao && sessao.papel === 'admin';
+    var adm = temPerm('gerir_metrados');
     return '📑 ' + LL('Partida del contrato ', 'Partida do contrato ') + esc(it.cod) + (adm ? ' · ' + LL('contratado: ', 'contratado: ') + fmtN(it.qtd) + ' ' + esc(it.un) : '') + ' · ' + LL('acumulado = anteriores (', 'acumulado = anteriores (') + fmtN(acumAnterior(it.cod)) + ') + ' + LL('del día', 'do dia') + ' · ' + LL('el % se calcula sobre el contrato', 'o % é calculado sobre o contrato');
   }
   function acumAnterior(cod) {                   // soma dos "do dia" já lançados desta partida, nesta obra, até a data do informe (sem contar este informe)
-    var ob = (document.getElementById('fObra') || {}).value, dt = brParaISO((document.getElementById('fData') || {}).value) || hojeISO(), pid = projForm(), s = 0;
+    var ob = (document.getElementById('fObra') || {}).value, dt = brParaISO((document.getElementById('fData') || {}).value) || hojeISO(), pid = obraForm(), s = 0;
     db.informes.forEach(function (inf) {
       if (inf.id === editId || inf.obraId !== ob || !inf.data || inf.data > dt) return;
       (inf.atividades || []).forEach(function (x) { if (itemDeAtiv(pid, x) && itemDeAtiv(pid, x).cod === cod) s += Number(x.qtdDia) || 0; });
@@ -3384,7 +3425,7 @@ window.FIREBASE_CONFIG = {
   function aoEscolherAtiv(i, v) {                // v = código da partida | '__outra' | ''
     var a = editAtiv[i]; if (!a) return;
     if (v === '__outra') { a.outra = true; a.itemCod = ''; a.nome = ''; renderAtividades(); var nm = document.querySelector('[data-k="ativ"][data-i="' + i + '"][data-f="nome"]'); if (nm) try { nm.focus(); } catch (e) {} return; }
-    var it = v ? itemPorCod(projForm(), v) : null;
+    var it = v ? itemPorCod(obraForm(), v) : null;
     a.outra = false;
     if (!it) { a.itemCod = ''; a.nome = ''; renderAtividades(); return; }
     a.itemCod = it.cod; a.nome = itemNome(it); if (it.un) a.unidade = it.un;
@@ -3392,11 +3433,11 @@ window.FIREBASE_CONFIG = {
   }
   function renderAtividades() {
     var el = document.getElementById('listaAtividades');
-    var temMetrado = !!((metradoDe(projForm()) || {}).itens || []).length;
+    var temMetrado = !!((metradoDe(obraForm()) || {}).itens || []).length;
     editAtiv.forEach(function (a) {              // normaliza: vinculada a uma partida do contrato ou "outra atividade"
       if (!temMetrado) return;
-      if (a.itemCod && !itemPorCod(projForm(), a.itemCod)) { a.itemCod = ''; a.outra = !!a.nome; }
-      if (!a.itemCod && a.nome) { var it0 = itemDeAtiv(projForm(), a); if (it0) { a.itemCod = it0.cod; a.outra = false; } else a.outra = true; }
+      if (a.itemCod && !itemPorCod(obraForm(), a.itemCod)) { a.itemCod = ''; a.outra = !!a.nome; }
+      if (!a.itemCod && a.nome) { var it0 = itemDeAtiv(obraForm(), a); if (it0) { a.itemCod = it0.cod; a.outra = false; } else a.outra = true; }
     });
     document.getElementById('vazioAtividades').classList.toggle('hide', editAtiv.length > 0);
     document.getElementById('btnAddAtivB').textContent = '＋ ' + LL('Agregar otra actividad', 'Adicionar outra atividade').replace(/^(.*)$/, function (s) { return editAtiv.length ? s : LL('Agregar actividad', 'Adicionar atividade'); });
@@ -3560,7 +3601,7 @@ window.FIREBASE_CONFIG = {
       var nome = String(a.nome || '').trim();
       var vazia = !nome && !Number(a.qtdDia) && !Number(a.pctDia) && !Number(a.qtdAcum) && !Number(a.pctAcum) && !eqs.length;
       if (vazia) return;
-      var itC = a.itemCod ? itemPorCod(document.getElementById('fProjeto').value, a.itemCod) : null, o = {
+      var itC = a.itemCod ? itemPorCod(obraForm(), a.itemCod) : null, o = {
         nome: nome, unidade: a.unidade || 'm³',
         qtdDia: Number(a.qtdDia) || 0, pctDia: Number(a.pctDia) || 0,
         qtdAcum: Number(a.qtdAcum) || 0, pctAcum: Number(a.pctAcum) || 0,
@@ -3995,7 +4036,7 @@ window.FIREBASE_CONFIG = {
   function cfgPadrao() { return cfgNorm({}); }
   function cfgSalva(pid) { var d = metradoDe(pid); return cfgNorm(d && d.dash); }
   function cfgEfetiva(pid) { return (dashCfgLocal && dashCfgLocal.pid === pid) ? dashCfgLocal.cfg : cfgSalva(pid); }
-  function cfgEdit() { var pid = dashModelo && dashModelo.projetoId; if (!dashCfgLocal || dashCfgLocal.pid !== pid) dashCfgLocal = { pid: pid, cfg: cfgSalva(pid) }; return dashCfgLocal.cfg; }
+  function cfgEdit() { var pid = dashModelo && dashModelo.obraId; if (!dashCfgLocal || dashCfgLocal.pid !== pid) dashCfgLocal = { pid: pid, cfg: cfgSalva(pid) }; return dashCfgLocal.cfg; }
   function secOn(cfg, k) { var s = (cfg && cfg.sec) || {}; return s[k] !== false && (!SUBPAI[k] || secOn(cfg, SUBPAI[k])); }
   function noGrupo(it, g) { return it.ruta === g || (it.ruta || '').indexOf(g + ' › ') === 0; }
   function itensDoGrupo(pid, g) { return ((metradoDe(pid) || {}).itens || []).filter(function (it) { return noGrupo(it, g); }); }
@@ -4095,10 +4136,10 @@ window.FIREBASE_CONFIG = {
     A.alertas = al.sort(function (a, b) { return b.d - a.d; }).slice(0, 5).map(function (x) { return x.t; });
     return A;
   }
-  function ehAdminSessao() { return !!(sessao && sessao.papel === 'admin'); }
+  function ehAdminSessao() { return temPerm('personalizar_dashboard'); }
   window.dashCfgAbrir = function () {
     var box = document.getElementById('dashCfg'); if (!box) return;
-    box.classList.toggle('hide'); if (!box.classList.contains('hide')) { dashCfgPid = dashModelo && dashModelo.projetoId; renderDashCfg(); }
+    box.classList.toggle('hide'); if (!box.classList.contains('hide')) { dashCfgPid = dashModelo && dashModelo.obraId; renderDashCfg(); }
   };
   // ---- árvore de partidas (grupos e atividades)
   function arvoreItens(pid) {
@@ -4140,7 +4181,7 @@ window.FIREBASE_CONFIG = {
   function renderDashCfg() {
     var box = document.getElementById('dashCfg'); if (!box || box.classList.contains('hide')) return;
     if (!dashModelo) { box.innerHTML = '<p class="muted text-sm" style="padding:12px">—</p>'; return; }
-    var pid = dashModelo.projetoId, cfg = cfgEfetiva(pid), temItens = (((metradoDe(pid) || {}).itens) || []).length > 0;
+    var pid = dashModelo.obraId, cfg = cfgEfetiva(pid), temItens = (((metradoDe(pid) || {}).itens) || []).length > 0;
     var ck = function (k, txt, pai) {
       return '<label class="text-sm" style="display:block;padding:2px 0"><input type="checkbox" data-sk="' + k + '"' + (pai ? ' data-pai="' + pai + '"' : '') + (cfg.sec[k] !== false ? ' checked' : '') + ((pai && cfg.sec[pai] === false) ? ' disabled' : '') + ' onchange="dcSec(\'' + k + '\',this.checked)"> ' + txt + '</label>';
     };
@@ -4197,7 +4238,7 @@ window.FIREBASE_CONFIG = {
   }
   window.dcArv = function (alvo) {
     if (!dashModelo) return;
-    var pid = dashModelo.projetoId, cfg = cfgEfetiva(pid), el = document.getElementById('dcArv_' + alvo), b = document.getElementById('dcBusca_' + alvo);
+    var pid = dashModelo.obraId, cfg = cfgEfetiva(pid), el = document.getElementById('dcArv_' + alvo), b = document.getElementById('dcBusca_' + alvo);
     if (el) el.innerHTML = arvoreHtml(alvo, pid, cfg, norm((b && b.value) || ''));
     var s = document.getElementById(alvo === 'prod' ? 'dcSelProd' : 'dcSel'); if (s) s.innerHTML = dcSelHtml(alvo, pid, cfg);
   };
@@ -4214,7 +4255,7 @@ window.FIREBASE_CONFIG = {
     var alvo = el.getAttribute('data-a'), sel = selDe(cfgEdit(), alvo), t = el.getAttribute('data-t'), c = el.getAttribute('data-c'), idx = -1;
     sel.forEach(function (s, k) { if (s.t === t && s.c === c) idx = k; });
     if (el.checked && idx < 0) sel.push({ t: t, c: c }); if (!el.checked && idx >= 0) sel.splice(idx, 1);
-    var s2 = document.getElementById(alvo === 'prod' ? 'dcSelProd' : 'dcSel'); if (s2) s2.innerHTML = dcSelHtml(alvo, dashModelo.projetoId, cfgEfetiva(dashModelo.projetoId));
+    var s2 = document.getElementById(alvo === 'prod' ? 'dcSelProd' : 'dcSel'); if (s2) s2.innerHTML = dcSelHtml(alvo, dashModelo.obraId, cfgEfetiva(dashModelo.obraId));
     dcAtualizar();
   };
   window.dcRemove = function (alvo, k) { selDe(cfgEdit(), alvo).splice(k, 1); window.dcArv(alvo); dcAtualizar(); };
@@ -4226,15 +4267,14 @@ window.FIREBASE_CONFIG = {
     if (el.checked && i < 0) arr.push(n); if (!el.checked && i >= 0) arr.splice(i, 1);
     dcAtualizar();
   };
-  window.dcReset = function () { var pid = dashModelo && dashModelo.projetoId; if (!pid) return; dashCfgLocal = { pid: pid, cfg: cfgPadrao() }; renderDashCfg(); dcAtualizar(); };
+  window.dcReset = function () { var pid = dashModelo && dashModelo.obraId; if (!pid) return; dashCfgLocal = { pid: pid, cfg: cfgPadrao() }; renderDashCfg(); dcAtualizar(); };
   window.dcSalvar = async function () {
     if (!dashModelo || !ehAdminSessao()) return;
-    var pid = dashModelo.projetoId, ex = metradoDe(pid), cfg = cfgEfetiva(pid);
-    var pr = db.projetos.filter(function (x) { return x.id === pid; })[0] || {};
-    var doc = { id: pid, projetoId: pid, projetoNome: pr.nome || dashModelo.projeto || '', itens: ex ? (ex.itens || []) : [], dash: clone(cfg) };
+    var pid = dashModelo.obraId, ex = metradoDe(pid), pp = metradoProprio(pid), cfg = cfgEfetiva(pid);
+    var doc = { id: pid, obraId: pid, obraNome: dashModelo.obra || '', projetoId: dashModelo.projetoId || '', projetoNome: dashModelo.projeto || '', itens: ex ? (ex.itens || []) : [], dash: clone(cfg) };
     if (ex && ex.cron) doc.cron = ex.cron;
-    var r = await gravar('metrados', doc, ex ? (Number(ex.rev) || 0) : undefined);
-    if (r) { dashCfgLocal = null; window.skipUI.toast(LL('Dashboard guardado para este proyecto.', 'Dashboard salvo para este projeto.'), { type: 'success' }); renderDashCfg(); renderDash(); }
+    var r = await gravar('metrados', doc, pp ? (Number(pp.rev) || 0) : undefined);
+    if (r) { dashCfgLocal = null; window.skipUI.toast(LL('Dashboard guardado para esta obra.', 'Dashboard salvo para esta obra.'), { type: 'success' }); renderDashCfg(); renderDash(); }
   };
 
   function modeloDash(fil, data, contr) {
@@ -4245,7 +4285,7 @@ window.FIREBASE_CONFIG = {
     var ativ = []; hoje.forEach(function (i) {
       (i.atividades || []).forEach(function (a) {
         if (!a.nome) return;
-        var it = itemDeAtiv(i.projetoId, a);       // metrado contratado (admin) → % sobre o contrato
+        var it = itemDeAtiv(i.obraId, a);       // metrado contratado (admin) → % sobre o contrato
         if (it && it.qtd > 0) { a = Object.assign({}, a, { pctDia: pctSobre(a.qtdDia, it.qtd), pctAcum: pctSobre(a.qtdAcum, it.qtd), base: true }); }
         ativ.push(a);
       });
@@ -4258,7 +4298,7 @@ window.FIREBASE_CONFIG = {
       var st = statsDe(dia); semana.push({ data: d, tem: dia.length > 0, pers: st.pers, eq: st.eq, ativ: st.ativ });
     }
     return {
-      projetoId: (hoje[0] || {}).projetoId || '', data: data, projeto: (hoje[0] || {}).projeto || '', obra: (hoje[0] || {}).obra || '', contratistas: contrs,
+      projetoId: (hoje[0] || {}).projetoId || '', obraId: (hoje[0] || {}).obraId || '', data: data, projeto: (hoje[0] || {}).projeto || '', obra: (hoje[0] || {}).obra || '', contratistas: contrs,
       stats: statsDe(hoje), prevData: prevData, prev: prevData ? statsDe(prev) : null,
       ativ: ativ, cargos: agrupar([].concat.apply([], hoje.map(function (i) { return i.manoObra || []; }))),
       equipos: agrupar([].concat.apply([], hoje.map(function (i) { return i.equipos || []; }))),
@@ -4267,8 +4307,8 @@ window.FIREBASE_CONFIG = {
     };
   }
   function completarModelo(m, fil) {
-    m.cfg = cfgEfetiva(m.projetoId);
-    m.av = calcAvance(m.projetoId, fil, m.data, m.cfg, m);
+    m.cfg = cfgEfetiva(m.obraId);
+    m.av = calcAvance(m.obraId, fil, m.data, m.cfg, m);
     return m;
   }
 
@@ -4398,7 +4438,7 @@ window.FIREBASE_CONFIG = {
     }
     dashFil = fil; dashModelo = completarModelo(modeloDash(fil, dashSel.data, dashSel.contr), fil);
     var bt = document.getElementById('btnDashCfg'); if (bt) { bt.classList.toggle('hide', !ehAdminSessao()); bt.textContent = '⚙️ ' + LL('Personalizar', 'Personalizar'); }
-    if (dashCfgPid !== dashModelo.projetoId) { dashCfgPid = dashModelo.projetoId; renderDashCfg(); }
+    if (dashCfgPid !== dashModelo.obraId) { dashCfgPid = dashModelo.obraId; renderDashCfg(); }
     root.className = 'dx' + (root.parentNode.clientWidth < 780 ? ' nar' : '');
     root.innerHTML = dashHTML(dashModelo);
   }
@@ -4477,6 +4517,7 @@ window.FIREBASE_CONFIG = {
     renderAdmin();
     if (visivel('vNovo')) { renderEditor(); }
     if (visivel('vDash')) renderDash();
+    if (visivel('vMetrados')) renderMetrados();
     aplicarGuia(); atualizarFab();
   }
 
