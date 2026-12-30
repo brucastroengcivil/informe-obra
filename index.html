@@ -17,7 +17,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Informe de Avance de Obra · v15.5 · Alupar</title>
+<title>Informe de Avance de Obra · v15.6 · Alupar</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1323,7 +1323,7 @@ html.restaurando #viewLogin { display: none !important; }
     </form>
     <p class="text-sm mt-3 text-center"><a href="#" onclick="event.preventDefault(); iadEsqueci();" id="lnkForgot">Olvidé mi contraseña</a></p>
     <div class="sync-login" id="loginSync">☁️ …</div>
-    <div class="rodape-versao">v15.5</div>
+    <div class="rodape-versao">v15.6</div>
   </div>
 </section>
 
@@ -1334,7 +1334,7 @@ html.restaurando #viewLogin { display: none !important; }
       <div class="row items-center gap-2">
         <img class="brand-logo" src="alupar_branco.png" alt="Alupar">
         <div>
-        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.5</span></div>
+        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.6</span></div>
         </div>
       </div>
       <div class="row items-center gap-3">
@@ -1703,7 +1703,7 @@ html.restaurando #viewLogin { display: none !important; }
 </div>
 
 <div class="seal-erro" id="sealErro" role="alert">Error de script</div>
-<div class="rodape-versao hide" id="diagAdmin">v15.5</div>
+<div class="rodape-versao hide" id="diagAdmin">v15.6</div>
 
 <script>
 /* ===================== CONFIGURAÇÃO DO FIREBASE (edite aqui) =====================
@@ -1808,7 +1808,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "15.5";
+  var APP_VERSION = "15.6";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2124,7 +2124,7 @@ window.FIREBASE_CONFIG = {
   function renderDados() {
     atualizarBadge();
     var diag = document.getElementById('diagAdmin');
-    if (diag) diag.textContent = 'v15.5 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
+    if (diag) diag.textContent = 'v15.6 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
     if (!sessao) return;
     refreshSessao();
     if (!sessao) return;
@@ -3367,15 +3367,17 @@ window.FIREBASE_CONFIG = {
     ['Subtítulo 1', '2.1', 'Cimentaciones'],
     ['Subtítulo 2', '2.1.1', 'Zapatas'],
     ['Subtítulo 3', '2.1.1.1', 'Zapatas aisladas'],
-    ['Actividad', '2.1.1.1.1', 'Concreto f\'c=210 kg/cm² en zapatas', 'm³', 420, 650, '2027-03-01', '2027-03-31'],
-    ['Actividad', '2.1.1.1.2', 'Acero corrugado fy=4200 kg/cm²', 'kg', 25000, 5.2, '2027-03-01', '2027-03-31']
+    ['Subtítulo 4', '2.1.1.1.1', 'Zapata Z-1'],
+    ['Subtítulo 5', '2.1.1.1.1.1', 'Concreto y acero'],
+    ['Actividad', '2.1.1.1.1.1.1', 'Concreto f\'c=210 kg/cm² en zapatas', 'm³', 420, 650, '2027-03-01', '2027-03-31'],
+    ['Actividad', '2.1.1.1.1.1.2', 'Acero corrugado fy=4200 kg/cm²', 'kg', 25000, 5.2, '2027-03-01', '2027-03-31']
   ];
   var PLANT_INSTR = [
     'PLANTILLA DE METRADOS CONTRATADOS',
     '',
     '1) En la hoja "Partidas", cada fila es un Título, un Subtítulo o una Actividad. Elija el tipo en la columna A (lista desplegable).',
     '2) TÍTULO: nombre del grupo principal (ej. MOVIMIENTO DE TIERRAS). Solo necesita Descripción; el Cód. es opcional.',
-    '3) SUBTÍTULO 1, 2 y 3: subgrupos por niveles. Subtítulo 1 va dentro del último Título; Subtítulo 2 dentro del último Subtítulo 1; Subtítulo 3 dentro del último Subtítulo 2.',
+    '3) SUBTÍTULO 1 a 5: subgrupos por niveles. Subtítulo 1 va dentro del último Título; Subtítulo 2 dentro del último Subtítulo 1; y así hasta el Subtítulo 5 (dentro del último Subtítulo 4).',
     '4) ACTIVIDAD: la partida que se reporta en los informes. Pertenece al grupo (Título / Subtítulo) que esté justo encima de ella.',
     '5) Para las Actividades complete: Cód. (único), Descripción, UNID, Metrado contratado y, si lo tiene, P.U. (precio unitario). "Valor contrato" se calcula solo (P.U. × Metrado); no lo escriba.',
     '6) Inicio y Fin (fechas programadas, dd/mm/aaaa) son opcionales; sirven para calcular el % planificado del Dashboard.',
@@ -3397,7 +3399,7 @@ window.FIREBASE_CONFIG = {
       PLANT_EJ.forEach(function (r, k) { ws.addRow([r[0], r[1], r[2], r[3] || null, r[4] || null, r[5] || null, (r[4] && r[5]) ? { formula: 'E' + (k + 2) + '*F' + (k + 2), result: r[4] * r[5] } : null, isoDate(r[6]), isoDate(r[7])]); });
       for (var i = 2; i <= 600; i++) {
         var row = ws.getRow(i);
-        row.getCell(1).dataValidation = { type: 'list', allowBlank: true, formulae: ['"Título,Subtítulo 1,Subtítulo 2,Subtítulo 3,Actividad"'], showErrorMessage: true, errorTitle: 'Tipo', error: 'Elija Título, Subtítulo 1, 2 o 3, o Actividad.' };
+        row.getCell(1).dataValidation = { type: 'list', allowBlank: true, formulae: ['"Título,Subtítulo 1,Subtítulo 2,Subtítulo 3,Subtítulo 4,Subtítulo 5,Actividad"'], showErrorMessage: true, errorTitle: 'Tipo', error: 'Elija Título, Subtítulo 1 a 5, o Actividad.' };
         row.getCell(5).numFmt = '#,##0.00'; row.getCell(6).numFmt = '#,##0.00'; row.getCell(7).numFmt = '#,##0.00'; row.getCell(8).numFmt = 'dd/mm/yyyy'; row.getCell(9).numFmt = 'dd/mm/yyyy';
         if (i > PLANT_EJ.length + 1) row.getCell(7).value = { formula: 'IF(AND(ISNUMBER(E' + i + '),ISNUMBER(F' + i + ')),E' + i + '*F' + i + ',"")' };
       }
@@ -3405,7 +3407,9 @@ window.FIREBASE_CONFIG = {
         { type: 'expression', formulae: ['$A2="Título"'], style: { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF0F44AA' } } } },
         { type: 'expression', formulae: ['OR($A2="Subtítulo 1",$A2="Subtítulo")'], style: { font: { bold: true, color: { argb: 'FF0A2A66' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFBBD0F0' } } } },
         { type: 'expression', formulae: ['$A2="Subtítulo 2"'], style: { font: { bold: true, color: { argb: 'FF0A2A66' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFD6E4F7' } } } },
-        { type: 'expression', formulae: ['$A2="Subtítulo 3"'], style: { font: { bold: true, color: { argb: 'FF0A2A66' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFEAF1FB' } } } }
+        { type: 'expression', formulae: ['$A2="Subtítulo 3"'], style: { font: { bold: true, color: { argb: 'FF0A2A66' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFE3EDFA' } } } },
+        { type: 'expression', formulae: ['$A2="Subtítulo 4"'], style: { font: { bold: true, color: { argb: 'FF0A2A66' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFEEF4FC' } } } },
+        { type: 'expression', formulae: ['$A2="Subtítulo 5"'], style: { font: { bold: true, color: { argb: 'FF0A2A66' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFF6F9FE' } } } }
       ] });
       var wi = wb.addWorksheet('Instrucciones'); wi.getColumn(1).width = 130;
       PLANT_INSTR.forEach(function (x, k) { var c = wi.addRow([x]).getCell(1); c.alignment = { wrapText: true, vertical: 'top' }; if (k === 0) c.font = { bold: true, size: 14, color: { argb: 'FF0A2A66' } }; });
