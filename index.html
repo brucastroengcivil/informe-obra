@@ -17,7 +17,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Informe de Avance de Obra · v15.1 · Alupar</title>
+<title>Informe de Avance de Obra · v15.2 · Alupar</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1312,7 +1312,7 @@ html.restaurando #viewLogin { display: none !important; }
     </form>
     <p class="text-sm mt-3 text-center"><a href="#" onclick="event.preventDefault(); iadEsqueci();" id="lnkForgot">Olvidé mi contraseña</a></p>
     <div class="sync-login" id="loginSync">☁️ …</div>
-    <div class="rodape-versao">v15.1</div>
+    <div class="rodape-versao">v15.2</div>
   </div>
 </section>
 
@@ -1323,7 +1323,7 @@ html.restaurando #viewLogin { display: none !important; }
       <div class="row items-center gap-2">
         <img class="brand-logo" src="alupar_branco.png" alt="Alupar">
         <div>
-        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.1</span></div>
+        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.2</span></div>
         </div>
       </div>
       <div class="row items-center gap-3">
@@ -1579,9 +1579,9 @@ html.restaurando #viewLogin { display: none !important; }
 
       <!-- DETALHE INFORME -->
       <section id="vMetrados" class="hide">
-        <div class="mb-3"><h2 class="font-bold" style="font-size:24px;margin:0">Metrados</h2><p class="muted text-sm">Metrados contratados de cada obra (solo admin).</p></div>
+        <div class="mb-3"><h2 class="font-bold" style="font-size:24px;margin:0">Metrados</h2><p class="muted text-sm">Metrados contratados de cada obra, divididos por grupos.</p></div>
           <div class="card" id="secMetrados">
-            <header><h3>📑 Metrados contratados <span class="badge" data-variant="secondary">Solo admin</span></h3>
+            <header><h3>📑 Metrados contratados</h3>
               <p class="muted text-xs" id="mtAyuda">Cantidades del contrato de cada obra. Las actividades de los informes de esa obra se eligen de esta lista y son la base del % del Dashboard.</p></header>
             <section>
               <div class="field"><label for="mtObra">Obra</label><select class="input" id="mtObra" onchange="mtTrocarObra()"></select></div>
@@ -1598,6 +1598,7 @@ html.restaurando #viewLogin { display: none !important; }
               <p class="text-xs hide" id="mtErroRegras" style="color:#b42318">⚠️ No se pudo leer/guardar la colección “metrados”: publique el nuevo archivo firestore.rules en Firebase.</p>
               <div class="row gap-2 mt-2 mb-2" style="flex-wrap:wrap">
                 <button type="button" class="btn" data-size="sm" onclick="mtToggleColar()">📋 Pegar desde Excel</button>
+                <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtPlantilla()">⬇️ Descargar plantilla Excel</button>
                 <label class="btn" data-variant="outline" data-size="sm" style="cursor:pointer">📎 Subir archivo .xlsx<input type="file" id="mtArq" accept=".xlsx,.xls,.csv" hidden onchange="mtArquivo(this)"></label>
                 <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="mtAddLinha()">＋ Partida manual</button>
               </div>
@@ -1691,7 +1692,7 @@ html.restaurando #viewLogin { display: none !important; }
 </div>
 
 <div class="seal-erro" id="sealErro" role="alert">Error de script</div>
-<div class="rodape-versao hide" id="diagAdmin">v15.1</div>
+<div class="rodape-versao hide" id="diagAdmin">v15.2</div>
 
 <script>
 /* ===================== CONFIGURAÇÃO DO FIREBASE (edite aqui) =====================
@@ -1796,7 +1797,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "15.1";
+  var APP_VERSION = "15.2";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2112,7 +2113,7 @@ window.FIREBASE_CONFIG = {
   function renderDados() {
     atualizarBadge();
     var diag = document.getElementById('diagAdmin');
-    if (diag) diag.textContent = 'v15.1 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
+    if (diag) diag.textContent = 'v15.2 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
     if (!sessao) return;
     refreshSessao();
     if (!sessao) return;
@@ -3214,12 +3215,14 @@ window.FIREBASE_CONFIG = {
     return rows;
   }
   // rows: matriz de células → { itens, total (linhas com código) }
+  function semAcento(s) { return norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function mtParseRows(rows) {
-    var col = { cod: -1, desc: -1, un: -1, qtd: -1, pu: -1, di: -1, df: -1 }, ini = 0, r, c, v;
+    var col = { tp: -1, cod: -1, desc: -1, un: -1, qtd: -1, pu: -1, di: -1, df: -1 }, ini = 0, r, c, v;
     for (r = 0; r < Math.min(rows.length, 20); r++) {
       for (c = 0; c < rows[r].length; c++) {
-        v = norm(String(rows[r][c] == null ? '' : rows[r][c]));
-        if (col.cod < 0 && /^cod/.test(v)) { col.cod = c; ini = Math.max(ini, r + 1); }
+        v = semAcento(String(rows[r][c] == null ? '' : rows[r][c]));
+        if (col.tp < 0 && /^tipo/.test(v)) { col.tp = c; ini = Math.max(ini, r + 1); }
+        else if (col.cod < 0 && /^cod/.test(v)) { col.cod = c; ini = Math.max(ini, r + 1); }
         else if (col.desc < 0 && /descrip|descric/.test(v)) { col.desc = c; ini = Math.max(ini, r + 1); }
         else if (col.un < 0 && /^(unid|und)/.test(v)) { col.un = c; ini = Math.max(ini, r + 1); }
         else if (col.qtd < 0 && /^(cantidad|quantidade|metrado)/.test(v)) { col.qtd = c; ini = Math.max(ini, r + 1); }
@@ -3229,6 +3232,22 @@ window.FIREBASE_CONFIG = {
       }
     }
     var reCod = /^\d+(\.\d+)*\.?$/;
+    if (col.tp >= 0 && col.qtd >= 0 && col.desc >= 0) {   // plantilla con columna "Tipo": Título / Subtítulo / Actividad definen los grupos
+      var pila = [], its = [], tot = 0, seq = 0, usados = {}, cel = function (rw, j) { return j >= 0 && rw[j] != null ? String(rw[j]).replace(/\s+/g, ' ').trim() : ''; };
+      for (r = ini; r < rows.length; r++) {
+        var rw2 = rows[r], tp = semAcento(cel(rw2, col.tp)), ds = cel(rw2, col.desc), cd = cel(rw2, col.cod).replace(/\.$/, '');
+        if (!ds && !cd) continue; tot++;
+        var ms = /^sub\s*-?\s*titulo\s*(\d*)/.exec(tp);
+        if (/^titulo/.test(tp)) { pila = [ds]; continue; }
+        if (ms) { var niv = (Number(ms[1]) || 1) + 1; pila = pila.slice(0, niv - 1); pila.push(ds); continue; }
+        var q = numTxt(rw2[col.qtd]); if (!(q > 0) || !ds) continue;
+        if (!cd) cd = 'P' + ('00' + (++seq)).slice(-3);
+        var cd0 = cd, k2 = 2; while (usados[cd]) cd = cd0 + '-' + (k2++); usados[cd] = 1;
+        var pu0 = col.pu >= 0 ? numTxt(rw2[col.pu]) : NaN;
+        its.push({ cod: cd, desc: ds, ruta: pila.join(' › '), un: unidNorm(rw2[col.un]), qtd: +q.toFixed(4), pu: pu0 > 0 ? +pu0.toFixed(4) : 0, ini: col.di >= 0 ? dataTxt(rw2[col.di]) : '', fim: col.df >= 0 ? dataTxt(rw2[col.df]) : '' });
+      }
+      return { itens: its, total: tot };
+    }
     if (col.cod < 0 || col.qtd < 0) {            // sem cabeçalho: acha a coluna que mais parece código e assume desc/un/qtd à direita
       var cnt = {}, best = -1;
       rows.forEach(function (rw) { rw.forEach(function (x, j) { if (reCod.test(String(x == null ? '' : x).trim()) && String(x).indexOf('.') !== -1) cnt[j] = (cnt[j] || 0) + 1; }); });
@@ -3305,6 +3324,71 @@ window.FIREBASE_CONFIG = {
       s.onload = function () { res(window.XLSX); }; s.onerror = function () { rej(new Error('xlsx')); }; document.head.appendChild(s);
     });
   }
+  function carregarExcelJS() {
+    return new Promise(function (res, rej) {
+      if (window.ExcelJS) return res(window.ExcelJS);
+      var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+      s.onload = function () { res(window.ExcelJS); }; s.onerror = function () { rej(new Error('exceljs')); }; document.head.appendChild(s);
+    });
+  }
+  var PLANT_EJ = [
+    ['Título', '1', 'MOVIMIENTO DE TIERRAS'],
+    ['Subtítulo', '1.1', 'Corte y eliminación'],
+    ['Actividad', '1.1.1', 'Corte en material suelto', 'm³', 31500, 12.5, '2027-01-04', '2027-02-15'],
+    ['Actividad', '1.1.2', 'Eliminación de material excedente', 'm³', 18000, 9.8, '2027-01-11', '2027-02-26'],
+    ['Subtítulo', '1.2', 'Relleno y compactación'],
+    ['Actividad', '1.2.1', 'Relleno con material propio compactado', 'm³', 12000, 21.4, '2027-02-15', '2027-03-31'],
+    ['Título', '2', 'OBRAS DE CONCRETO'],
+    ['Subtítulo', '2.1', 'Cimentaciones'],
+    ['Actividad', '2.1.1', 'Concreto f\'c=210 kg/cm² en zapatas', 'm³', 420, 650, '2027-03-01', '2027-03-31'],
+    ['Actividad', '2.1.2', 'Acero corrugado fy=4200 kg/cm²', 'kg', 25000, 5.2, '2027-03-01', '2027-03-31']
+  ];
+  var PLANT_INSTR = [
+    'PLANTILLA DE METRADOS CONTRATADOS',
+    '',
+    '1) En la hoja "Partidas", cada fila es un Título, un Subtítulo o una Actividad. Elija el tipo en la columna A (lista desplegable).',
+    '2) TÍTULO: nombre del grupo principal (ej. MOVIMIENTO DE TIERRAS). Solo necesita Descripción; el Cód. es opcional.',
+    '3) SUBTÍTULO: subgrupo dentro del último Título (ej. Corte y eliminación). También puede escribir "Subtítulo 2" para un nivel más.',
+    '4) ACTIVIDAD: la partida que se reporta en los informes. Pertenece al último Título/Subtítulo que esté encima de ella.',
+    '5) Para las Actividades complete: Cód. (único), Descripción, UNID, Metrado contratado y, si lo tiene, P.U. (precio unitario).',
+    '6) Inicio y Fin (fechas programadas, dd/mm/aaaa) son opcionales; sirven para calcular el % planificado del Dashboard.',
+    '7) Las filas de Título y Subtítulo se pintan solas; no necesitan UNID, Metrado, P.U. ni fechas.',
+    '8) Borre las filas de ejemplo y escriba las suyas (hay lista desplegable hasta la fila 600).',
+    '9) En el app: Metrados → elija la obra → "Subir archivo .xlsx" (o copie las filas y use "Pegar desde Excel"). Revise y pulse "Guardar metrados".',
+    '',
+    'Los grupos aparecen luego en la lista de actividades del informe y se pueden elegir en Personalizar el Dashboard.'
+  ];
+  function dl(blob, nome) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  function isoDate(s) { if (!s) return null; var a = s.split('-'); return new Date(Date.UTC(+a[0], +a[1] - 1, +a[2])); }
+  window.mtPlantilla = async function () {
+    var o = (db.obras || []).filter(function (x) { return x.id === mt.obraId; })[0], nome = 'Plantilla_Metrados' + (o ? '_' + o.nome.replace(/[^\w]+/g, '_') : '') + '.xlsx';
+    try {
+      var E = await carregarExcelJS(), wb = new E.Workbook(), ws = wb.addWorksheet('Partidas', { views: [{ state: 'frozen', ySplit: 1 }] });
+      ws.columns = [{ header: 'Tipo', width: 14 }, { header: 'Cód.', width: 12 }, { header: 'Descripción', width: 62 }, { header: 'UNID', width: 9 }, { header: 'Metrado', width: 14 }, { header: 'P.U.', width: 12 }, { header: 'Inicio', width: 13 }, { header: 'Fin', width: 13 }];
+      var hd = ws.getRow(1); hd.height = 22;
+      hd.eachCell(function (c) { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0A2A66' } }; c.alignment = { vertical: 'middle', horizontal: 'center' }; });
+      PLANT_EJ.forEach(function (r) { ws.addRow([r[0], r[1], r[2], r[3] || null, r[4] || null, r[5] || null, isoDate(r[6]), isoDate(r[7])]); });
+      for (var i = 2; i <= 600; i++) {
+        var row = ws.getRow(i);
+        row.getCell(1).dataValidation = { type: 'list', allowBlank: true, formulae: ['"Título,Subtítulo,Actividad"'], showErrorMessage: true, errorTitle: 'Tipo', error: 'Elija Título, Subtítulo o Actividad.' };
+        row.getCell(5).numFmt = '#,##0.00'; row.getCell(6).numFmt = '#,##0.00'; row.getCell(7).numFmt = 'dd/mm/yyyy'; row.getCell(8).numFmt = 'dd/mm/yyyy';
+      }
+      ws.addConditionalFormatting({ ref: 'A2:H600', rules: [
+        { type: 'expression', formulae: ['$A2="Título"'], style: { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF0F44AA' } } } },
+        { type: 'expression', formulae: ['LEFT($A2,3)="Sub"'], style: { font: { bold: true, color: { argb: 'FF0A2A66' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFD6E4F7' } } } }
+      ] });
+      var wi = wb.addWorksheet('Instrucciones'); wi.getColumn(1).width = 130;
+      PLANT_INSTR.forEach(function (x, k) { var c = wi.addRow([x]).getCell(1); c.alignment = { wrapText: true, vertical: 'top' }; if (k === 0) c.font = { bold: true, size: 14, color: { argb: 'FF0A2A66' } }; });
+      var buf = await wb.xlsx.writeBuffer();
+      dl(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nome);
+    } catch (e) {
+      try {                                      // plano B: planilla simple (sin lista desplegable) con el lector de Excel
+        var X = await carregarXLSX(), aoa = [['Tipo', 'Cód.', 'Descripción', 'UNID', 'Metrado', 'P.U.', 'Inicio', 'Fin']].concat(PLANT_EJ.map(function (r) { return [r[0], r[1], r[2], r[3] || '', r[4] || '', r[5] || '', r[6] ? r[6].split('-').reverse().join('/') : '', r[7] ? r[7].split('-').reverse().join('/') : '']; }));
+        var w2 = X.utils.book_new(); X.utils.book_append_sheet(w2, X.utils.aoa_to_sheet(aoa), 'Partidas'); X.utils.book_append_sheet(w2, X.utils.aoa_to_sheet(PLANT_INSTR.map(function (x) { return [x]; })), 'Instrucciones');
+        dl(new Blob([X.write(w2, { type: 'array', bookType: 'xlsx' })], { type: 'application/octet-stream' }), nome);
+      } catch (e2) { window.skipUI.toast(LL('No se pudo generar la plantilla (se necesita internet).', 'Não foi possível gerar o modelo (precisa de internet).'), { type: 'error', duration: 6000 }); }
+    }
+  };
   window.mtArquivo = async function (inp) {
     var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
     try {
@@ -3318,12 +3402,18 @@ window.FIREBASE_CONFIG = {
   };
   window.mtRenderTab = function () {
     var el = document.getElementById('mtTab'); if (!el) return;
-    var q = norm(document.getElementById('mtBusca').value || ''), n = 0, h = '';
+    var q = norm(document.getElementById('mtBusca').value || ''), n = 0, h = '', ult = null;
     mt.itens.forEach(function (it, i) {
       if (q && norm(it.cod + ' ' + it.ruta + ' ' + it.desc).indexOf(q) === -1) return;
       if (++n > 250) return;
+      if ((it.ruta || '') !== ult) {
+        ult = it.ruta || '';
+        var pt = ult ? ult.split(' › ') : [];
+        h += '<tr class="mt-grp"><td colspan="10" style="background:#e8effb;padding:6px 8px;font-weight:700;color:#0a2a66;font-size:13px">' + (pt.length ? pt.map(function (x, k) { return (k ? '<span style="font-weight:500"> › </span>' : '') + esc(x); }).join('') : LL('Sin grupo', 'Sem grupo')) + '</td></tr>';
+      }
       h += '<tr><td class="mono text-xs" style="white-space:nowrap">' + esc(it.cod) + '</td>' +
-        '<td class="text-xs">' + (it.ruta ? '<span class="muted">' + esc(it.ruta) + ' › </span>' : '') + '<b>' + esc(it.desc) + '</b></td>' +
+        '<td class="text-xs"><b>' + esc(it.desc) + '</b></td>' +
+        '<td><input class="input" style="width:150px" title="' + LL('Grupo (use › para subgrupos)', 'Grupo (use › para subgrupos)') + '" value="' + esc(it.ruta || '') + '" onchange="mtEd(' + i + ',\'ruta\',this.value)"></td>' +
         '<td><input class="input" style="width:64px" value="' + esc(it.un) + '" onchange="mtEd(' + i + ',\'un\',this.value)"></td>' +
         '<td><input class="input" type="number" step="any" min="0" style="width:110px" value="' + (it.qtd || '') + '" oninput="mtEd(' + i + ',\'qtd\',this.value)"></td>' +
         '<td><input class="input" type="number" step="any" min="0" style="width:90px" value="' + (it.pu || '') + '" oninput="mtEd(' + i + ',\'pu\',this.value)"></td>' +
@@ -3331,10 +3421,11 @@ window.FIREBASE_CONFIG = {
         '<td><input class="input" type="date" style="width:132px" value="' + esc(it.fim || '') + '" onchange="mtEd(' + i + ',\'fim\',this.value)"></td>' +
         '<td><button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="mtDel(' + i + ')">✕</button></td></tr>';
     });
-    el.innerHTML = mt.itens.length ? '<table style="width:100%;border-collapse:collapse"><thead><tr class="text-xs muted" style="text-align:left"><th>Cod.</th><th>' + LL('Partida', 'Partida') + '</th><th>UNID</th><th>' + LL('Metrado', 'Metrado') + '</th><th>P.U.</th><th>' + LL('Inicio', 'Início') + '</th><th>' + LL('Fin', 'Fim') + '</th><th></th></tr></thead><tbody>' + h + '</tbody></table>' +
+    el.innerHTML = mt.itens.length ? '<table style="width:100%;border-collapse:collapse"><thead><tr class="text-xs muted" style="text-align:left"><th>Cód.</th><th>' + LL('Actividad', 'Atividade') + '</th><th>' + LL('Grupo', 'Grupo') + '</th><th>UNID</th><th>' + LL('Metrado', 'Metrado') + '</th><th>P.U.</th><th>' + LL('Inicio', 'Início') + '</th><th>' + LL('Fin', 'Fim') + '</th><th></th></tr></thead><tbody>' + h + '</tbody></table>' +
       (n > 250 ? '<p class="text-xs muted" style="padding:8px">' + LL('Mostrando 250 de ' + n + '. Use el buscador.', 'Mostrando 250 de ' + n + '. Use a busca.') + '</p>' : '') : '<p class="muted text-sm" style="padding:12px">—</p>';
   };
   window.mtEd = function (i, f, v) { var it = mt.itens[i]; if (!it) return; it[f] = (f === 'qtd' || f === 'pu') ? (Number(v) || 0) : (f === 'un' ? unidNorm(v) : v);
+    if (f === 'ruta') { it.ruta = String(v || '').split(/\s*[›>]\s*/).filter(Boolean).join(' › '); mtRenderTab(); }
     if (f === 'ini' || f === 'fim') { it[f] = String(v || ''); } mt.dirty = true; mtResumo(); };
   window.mtCron = function (c, v) { mt.cron[c] = v; mt.dirty = true; mtResumo(); };
   window.mtAplicarDatas = function () {
@@ -3357,7 +3448,8 @@ window.FIREBASE_CONFIG = {
   window.mtAddLinha = function () {
     var cod = prompt(LL('Código de la partida (ej. 1.3.1.2.1.1):', 'Código da partida (ex.: 1.3.1.2.1.1):')); if (!cod) return;
     var desc = prompt(LL('Descripción:', 'Descrição:')); if (!desc) return;
-    mt.itens.push({ cod: cod.trim(), desc: desc.trim(), ruta: '', un: 'm³', qtd: 0 }); mt.dirty = true;
+    var grp = prompt(LL('Grupo (opcional, ej. MOVIMIENTO DE TIERRAS › Corte):', 'Grupo (opcional, ex.: MOVIMENTO DE TERRA › Corte):')) || '';
+    mt.itens.push({ cod: cod.trim(), desc: desc.trim(), ruta: grp.split(/\s*[›>]\s*/).filter(Boolean).join(' › '), un: 'm³', qtd: 0 }); mt.dirty = true;
     document.getElementById('mtBusca').value = cod.trim(); mtRenderTab(); mtResumo();
   };
   window.mtSalvar = async function () {
