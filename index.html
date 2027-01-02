@@ -17,7 +17,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Informe de Avance de Obra · v15.9 · Alupar</title>
+<title>Informe de Avance de Obra · v16.5 · Alupar</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1329,7 +1329,7 @@ html.restaurando #viewLogin { display: none !important; }
     </form>
     <p class="text-sm mt-3 text-center"><a href="#" onclick="event.preventDefault(); iadEsqueci();" id="lnkForgot">Olvidé mi contraseña</a></p>
     <div class="sync-login" id="loginSync">☁️ …</div>
-    <div class="rodape-versao">v15.9</div>
+    <div class="rodape-versao">v16.5</div>
   </div>
 </section>
 
@@ -1340,7 +1340,7 @@ html.restaurando #viewLogin { display: none !important; }
       <div class="row items-center gap-2">
         <img class="brand-logo" src="alupar_branco.png" alt="Alupar">
         <div>
-        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v15.9</span></div>
+        <div class="font-bold" id="appTitle">Informe de Avance de Obra <span class="app-ver">· v16.5</span></div>
         </div>
       </div>
       <div class="row items-center gap-3">
@@ -1359,7 +1359,7 @@ html.restaurando #viewLogin { display: none !important; }
     <nav class="side-nav" aria-label="Navegación">
       <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
       <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
-      <button type="button" data-nav="catalogo" onclick="go('catalogo')">Catálogo</button>
+      <button type="button" data-nav="catalogo" onclick="go('catalogo')">Mano de Obra y Equipos</button>
       <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">Metrados</button>
       <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">Proyectos</button>
       <button type="button" data-nav="admin" onclick="go('admin')" id="navAdmin">Admin</button>
@@ -1367,7 +1367,7 @@ html.restaurando #viewLogin { display: none !important; }
     <nav class="nav-bar" aria-label="Navegación">
       <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
       <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
-      <button type="button" data-nav="catalogo" onclick="go('catalogo')">Catálogo</button>
+      <button type="button" data-nav="catalogo" onclick="go('catalogo')">Mano de Obra y Equipos</button>
       <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">Metrados</button>
       <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">Proyectos</button>
       <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminM">Admin</button>
@@ -1397,7 +1397,7 @@ html.restaurando #viewLogin { display: none !important; }
 
       <!-- CATÁLOGO -->
       <section id="vCatalogo" class="hide">
-        <h2 class="text-2xl font-bold mb-1">Catálogo</h2>
+        <h2 class="text-2xl font-bold mb-1" id="catTitulo">Mano de Obra y Equipos</h2>
         <p class="muted text-sm mb-4">Cargos y equipos reutilizables en todos tus informes.</p>
         <div class="shell-grid cols-2 gap-4">
           <div class="card">
@@ -1696,7 +1696,7 @@ html.restaurando #viewLogin { display: none !important; }
   <nav class="sticky-bottom-nav" aria-label="Navegación móvil">
     <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
       <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
-    <button type="button" data-nav="catalogo" onclick="go('catalogo')">Catálogo</button>
+    <button type="button" data-nav="catalogo" onclick="go('catalogo')">Mano de Obra y Equipos</button>
     <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">Metrados</button>
       <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">Proyectos</button>
     <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminB">Admin</button>
@@ -1729,7 +1729,7 @@ html.restaurando #viewLogin { display: none !important; }
 </div>
 
 <div class="seal-erro" id="sealErro" role="alert">Error de script</div>
-<div class="rodape-versao hide" id="diagAdmin">v15.9</div>
+<div class="rodape-versao hide" id="diagAdmin">v16.5</div>
 
 <script>
 /* ===================== CONFIGURAÇÃO DO FIREBASE (edite aqui) =====================
@@ -1753,7 +1753,7 @@ window.FIREBASE_CONFIG = {
   var DICT = {
     es: {
       forgot: '',
-      login: 'Ingresar', salir: 'Salir', inicio: 'Inicio', catalogo: 'Catálogo', admin: 'Admin',
+      login: 'Ingresar', salir: 'Salir', inicio: 'Inicio', catalogo: 'Mano de Obra y Equipos', admin: 'Admin',
       semPerm: 'No tiene permiso para ver informes.', semPermNada: 'Sin permisos',
       crear: '＋ Crear informe', vazio: 'Aún no hay informes', mios: 'Míos', todos: 'Todos',
       guardado: 'Informe guardado', copiado: 'Texto copiado', erroLogin: 'Ingrese correo y contraseña.',
@@ -1794,7 +1794,7 @@ window.FIREBASE_CONFIG = {
     },
     pt: {
       forgot: '',
-      login: 'Entrar', salir: 'Sair', inicio: 'Início', catalogo: 'Catálogo', admin: 'Admin',
+      login: 'Entrar', salir: 'Sair', inicio: 'Início', catalogo: 'Mão de Obra e Equipamentos', admin: 'Admin',
       semPerm: 'Sem permissão para ver relatórios.', semPermNada: 'Sem permissões',
       crear: '＋ Criar relatório', vazio: 'Ainda não há relatórios', mios: 'Meus', todos: 'Todos',
       guardado: 'Relatório salvo', copiado: 'Texto copiado', erroLogin: 'Informe e-mail e senha.',
@@ -1834,7 +1834,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "16.3";
+  var APP_VERSION = "16.5";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1875,6 +1875,12 @@ window.FIREBASE_CONFIG = {
   };
   // Atualização automática do próprio app: compara a versão publicada com a que está aberta.
   // Os DADOS já atualizam em tempo real; isto cobre o código (HTML) novo. Nunca recarrega com o formulário aberto.
+  (function () {
+    var v = 'v' + APP_VERSION;
+    document.title = 'Informe de Avance de Obra · ' + v + ' · Alupar';
+    document.querySelectorAll('.rodape-versao').forEach(function (e) { e.textContent = v; });
+    document.querySelectorAll('.app-ver').forEach(function (e) { e.textContent = '· ' + v; });
+  })();
   var ultimaChecagem = 0, versaoPendente = false, desatualizado = false;
   // Versão antiga aberta: o app avisa com um botão fixo e NÃO deixa gravar nada até atualizar.
   function mostrarAvisoVersao(on) {
@@ -1946,12 +1952,13 @@ window.FIREBASE_CONFIG = {
   function norm(s) { return String(s || '').trim().toLowerCase(); }
   // Padrão de nomes de equipo/cargo: cada palavra com a 1ª letra maiúscula (siglas curtas e códigos com número ficam em maiúsculas)
   var MINUSC = ['de', 'del', 'la', 'las', 'el', 'los', 'y', 'e', 'o', 'para', 'con', 'en', 'a', 'da', 'do', 'das', 'dos'];
+  var SIGLAS = ['GPS', 'UPS', 'EPP', 'SSOMA', 'SST', 'PVC', 'HDPE', 'IGV', 'RQD', 'CBR'];
   function padronizarNome(s) {
     var ws = String(s || '').trim().replace(/\s+/g, ' ').split(' ');
     return ws.map(function (w, i) {
       if (!w) return w;
       if (/\d/.test(w)) return w.toUpperCase();                                   // 320d -> 320D, d6 -> D6
-      if (w.length <= 3 && w === w.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(w) && w.length > 1) return w;   // GPS, UPS
+      if (SIGLAS.indexOf(w.toUpperCase()) !== -1) return w.toUpperCase();         // GPS, UPS, EPP…
       var l = w.toLowerCase();
       if (i > 0 && MINUSC.indexOf(l) !== -1) return l;
       return l.charAt(0).toUpperCase() + l.slice(1);
@@ -2178,7 +2185,7 @@ window.FIREBASE_CONFIG = {
   function renderDados() {
     atualizarBadge();
     var diag = document.getElementById('diagAdmin');
-    if (diag) diag.textContent = 'v15.9 · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
+    if (diag) diag.textContent = 'v' + APP_VERSION + ' · ' + estado + ' · proyectos: ' + db.projetos.length + ' · obras: ' + db.obras.length + ' · usuarios: ' + db.usuarios.length + ' · informes: ' + db.informes.length;
     if (!sessao) return;
     refreshSessao();
     if (!sessao) return;
@@ -2298,7 +2305,7 @@ window.FIREBASE_CONFIG = {
   var PERM_LABELS = {
     ver_informes: 'Ver informes', criar_informes: 'Crear informes', editar_informes: 'Editar informes',
     ver_dashboard: 'Ver Dashboard (y exportar imagen)', gerir_metrados: 'Gestionar metrados contratados', personalizar_dashboard: 'Personalizar el Dashboard',
-    gerir_catalogo: 'Gestionar catálogo', gerir_obras: 'Gestionar obras y proyectos', gerir_usuarios: 'Gestionar usuarios', controle_projetos: 'Acceso a Control de proyectos (ver e importar CSV)'
+    gerir_catalogo: 'Gestionar mano de obra y equipos', gerir_obras: 'Gestionar obras y proyectos', gerir_usuarios: 'Gestionar usuarios', controle_projetos: 'Acceso a Control de proyectos (ver e importar CSV)'
   };
   var PERM_PADRAO = {
     admin: PERM_KEYS.slice(),
@@ -2398,6 +2405,7 @@ window.FIREBASE_CONFIG = {
     document.getElementById('navAdminB').textContent = t('admin');
     document.querySelectorAll('[data-nav="inicio"]').forEach(function (b) { b.textContent = t('inicio'); });
     document.querySelectorAll('[data-nav="catalogo"]').forEach(function (b) { b.textContent = t('catalogo'); });
+    var ct = document.getElementById('catTitulo'); if (ct) ct.textContent = t('catalogo');
     document.querySelectorAll('[data-nav="dashboard"]').forEach(function (b) { b.textContent = 'Dashboard'; });
     document.querySelectorAll('[data-nav="metrados"]').forEach(function (b) { b.textContent = 'Metrados'; });
     document.querySelectorAll('[data-nav="ctrl"]').forEach(function (b) { b.textContent = LL('Proyectos', 'Projetos'); });
@@ -4766,7 +4774,7 @@ window.FIREBASE_CONFIG = {
       radio('dcModo', 'auto', cfg.donuts.modo, LL('Automático: partidas con fechas programadas', 'Automático: partidas com datas programadas'), "dcModo('auto')") + radio('dcModo', 'custom', cfg.donuts.modo, LL('Personalizado: elijo actividades y/o grupos', 'Personalizado: escolho atividades e/ou grupos'), "dcModo('custom')") + '</div>' +
       '<div id="dcCustom" class="' + (cfg.donuts.modo === 'custom' ? '' : 'hide') + '">' + (temItens ? '<div class="text-xs font-semibold muted">' + LL('FILAS (en este orden; renombre si quiere)', 'LINHAS (nesta ordem; renomeie se quiser)') + '</div>' + arvBox('donuts', 300) +
         '<p class="text-xs muted mt-1">' + LL('Un grupo suma todas sus actividades (ponderado por valor si hay P.U.). Una actividad muestra solo su avance. El planificado sale de las fechas Inicio/Fin de cada partida.', 'Um grupo soma todas as suas atividades (ponderado por valor se houver P.U.). Uma atividade mostra só o seu avanço. O planejado sai das datas Início/Fim de cada partida.') + '</p>' : semItens) + '</div>';
-    var indH = '<p class="text-xs muted mt-2">' + LL('Directo / Indirecto se define en Catálogo → Cargos (cada cargo tiene su tipo).', 'Direto / Indireto é definido em Catálogo → Cargos (cada cargo tem seu tipo).') + '</p>';
+    var indH = '<p class="text-xs muted mt-2">' + LL('Directo / Indirecto se define en Mano de Obra y Equipos → Cargos (cada cargo tiene su tipo).', 'Direto / Indireto é definido em Mão de Obra e Equipamentos → Cargos (cada cargo tem seu tipo).') + '</p>';
     var prod = '<div class="text-sm font-semibold mb-1">' + LL('¿Qué tarjetas mostrar?', 'Quais cartões mostrar?') + '</div><p class="text-xs muted mb-1">' + LL('Sin elegir nada se muestran las actividades reportadas ese día. Si elige, aparecen siempre (aunque hoy tengan 0). Un grupo genera una tarjeta por cada actividad.', 'Sem escolher nada, mostra as atividades reportadas naquele dia. Se escolher, aparecem sempre (mesmo com 0 hoje). Um grupo gera um cartão por atividade.') + '</p>' + (temItens ? arvBox('prod', 260) : semItens) + indH;
     var foot = campo(LL('Texto de la derecha', 'Texto da direita'), cfg.opt.rodape2, "dcOpt('rodape2',this.value)", 'Elaborado con IA: Claude (Anthropic)');
     var h = '<header><h3>⚙️ ' + LL('Personalizar dashboard', 'Personalizar dashboard') + ' <span class="badge" data-variant="secondary">' + esc(dashModelo.projeto || '') + '</span></h3>' +
