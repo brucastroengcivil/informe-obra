@@ -1404,7 +1404,7 @@ html.restaurando #viewLogin { display: none !important; }
             <header><h3>Cargos</h3><p class="muted text-xs">Funciones de la mano de obra.</p></header>
             <section>
               <div class="inline-form mb-2">
-                <input class="input" id="novoCargo" placeholder="Ej.: Capataz">
+                <input class="input" id="novoCargo" placeholder="Ej.: Capataz" onblur="this.value=window.__pad(this.value)">
                 <select class="input" id="novoCargoTipo" style="width:auto"><option value="directo">Directo</option><option value="indireto">Indirecto</option></select>
                 <button class="btn" data-size="sm" onclick="addCatItem('funcoes','novoCargo')">＋ Agregar cargo</button>
               </div>
@@ -1415,7 +1415,7 @@ html.restaurando #viewLogin { display: none !important; }
             <header><h3>Equipos</h3><p class="muted text-xs">Equipos y maquinaria disponibles.</p></header>
             <section>
               <div class="inline-form mb-2">
-                <input class="input" id="novoEquipo" placeholder="Ej.: Retroexcavadora">
+                <input class="input" id="novoEquipo" placeholder="Ej.: Retroexcavadora" onblur="this.value=window.__pad(this.value)">
                 <button class="btn" data-size="sm" onclick="addCatItem('equipamentos','novoEquipo')">＋ Agregar equipo</button>
               </div>
               <div id="listaEquipos"></div>
@@ -1834,7 +1834,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "16.2";
+  var APP_VERSION = "16.3";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2646,7 +2646,29 @@ window.FIREBASE_CONFIG = {
   }
 
   // ---------- Catálogo ----------
+  var padronizando = false;
+  // Corrige nomes antigos que ficaram em minúsculas (ou fora do padrão) no catálogo; roda sozinho para quem gerencia o catálogo
+  async function padronizarCatalogoExistente() {
+    if (padronizando || !temPerm('gerir_catalogo') || !podeEscrever()) return;
+    var lista = [];
+    ['funcoes', 'equipamentos'].forEach(function (k) {
+      db.catalogos[k].forEach(function (x) { var n = padronizarNome(x.nome); if (n && n !== x.nome) lista.push({ k: k, x: x, n: n }); });
+    });
+    if (!lista.length) return;
+    padronizando = true;
+    try {
+      var feitos = 0;
+      for (var i = 0; i < lista.length; i++) {
+        var o = lista[i], dup = db.catalogos[o.k].some(function (y) { return y.id !== o.x.id && norm(y.nome) === norm(o.n); });
+        if (dup) continue;
+        var c = clone(o.x); c.nome = o.n;
+        if (await gravar(o.k, c, Number(o.x.rev) || 0)) feitos++;
+      }
+      if (feitos) window.skipUI.toast(LL('Nombres del catálogo estandarizados: ', 'Nomes do catálogo padronizados: ') + feitos, { type: 'success' });
+    } finally { padronizando = false; }
+  }
   function renderCatalogo() {
+    if (visivel('vCatalogo')) setTimeout(padronizarCatalogoExistente, 0);
     renderCatList('listaCargos', db.catalogos.funcoes, 'funcoes', t('vazioCargo'));
     renderCatList('listaEquipos', db.catalogos.equipamentos, 'equipamentos', t('vazioEquipo'));
   }
