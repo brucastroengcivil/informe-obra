@@ -1841,7 +1841,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "18.1";
+  var APP_VERSION = "18.2";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -3619,7 +3619,19 @@ window.FIREBASE_CONFIG = {
     docs.forEach(function (d) { if (ctrlClasse(d, hoje).g !== 'aprov' || !d.de) return; var m = meses.filter(function (q) { return q.k === d.de.slice(0, 7); })[0]; if (m) m.v++; });
     var cApr = card('✅ ' + LL('Aprobaciones por mes (12 meses)', 'Aprovações por mês (12 meses)'), ctrlColunas(meses, '#22b04b'));
     var ev = (x.historico || []).filter(function (e) { return e.st; }).reverse();
-    var cards = [cAtr, cIdade, cTipo, cApr];
+    // listas de documentos em revisão e com comentários/reprovados (mesmo formato dos atrasados)
+    var listaG = function (grupo, tit, vazio, colData) {
+      var l = docs.map(function (d) { return { d: d, c: ctrlClasse(d, hoje) }; }).filter(function (o) { return o.c.g === grupo; }).sort(function (a, b) { return (a.d.pa || '9999').localeCompare(b.d.pa || '9999') || a.d.k.localeCompare(b.d.k); }), top = l.slice(0, 10), gr = 'display:grid;grid-template-columns:1fr auto auto auto;gap:0 14px;align-items:center;font-size:13px;', corpo2;
+      if (!l.length) corpo2 = '<p style="color:#166534;font-weight:700;text-align:center">✔ ' + vazio + '</p>';
+      else corpo2 = '<div style="' + gr + 'font-size:11px;font-weight:700;color:#64748b;padding:0 4px 6px"><div>' + LL('Documento', 'Documento') + '</div><div>' + LL('Estado', 'Estado') + '</div><div>' + colData + '</div><div style="text-align:right">' + LL('Prev. aprobación', 'Prev. aprovação') + '</div></div>' + top.map(function (o) {
+        var sit = o.c.atr > 0 ? '<span style="color:#b42318;font-weight:800">' + fmtData(o.d.pa) + ' (+' + o.c.atr + ' d)</span>' : (o.d.pa ? fmtData(o.d.pa) : '—');
+        return '<div style="' + gr + 'border-top:1px solid #eef2f8;padding:8px 4px"><div><b>' + esc(o.d.k) + '</b><div style="font-size:11px;color:#64748b">' + esc((o.d.d || '').slice(0, 48)) + ((o.d.d || '').length > 48 ? '…' : '') + '</div></div><div>' + esc(o.d.e) + '</div><div style="white-space:nowrap">' + (fmtData(grupo === 'rev' ? (o.d.dv || o.d.de || '').slice(0, 10) : o.d.de) || '—') + '</div><div style="text-align:right;white-space:nowrap">' + sit + '</div></div>';
+      }).join('') + (l.length > top.length ? '<p class="text-xs muted mt-1">+ ' + (l.length - top.length) + ' ' + LL('más (ver pestaña Control)', 'mais (ver aba Controle)') + '</p>' : '');
+      return card(tit + ' (' + l.length + ')', corpo2, '', true);
+    };
+    var cRev = listaG('rev', '🔍 ' + LL('Documentos en revisión', 'Documentos em revisão'), LL('Ningún documento en revisión.', 'Nenhum documento em revisão.'), LL('Enviado', 'Enviado'));
+    var cCom = listaG('coment', '💬 ' + LL('Con comentarios / reprobados', 'Com comentários / reprovados'), LL('Ningún documento con comentarios.', 'Nenhum documento com comentários.'), LL('Fecha estado', 'Data do estado'));
+    var cards = [cAtr, cIdade, cRev, cCom, cTipo, cApr];
     if (ev.length >= 2) cards.push(card('📈 ' + LL('Evolución del % aprobado', 'Evolução do % aprovado'), ctrlLinha(ev.map(function (e) { return { rot: fmtDM(e.em.slice(0, 10)), v: e.st.pct }; })), 'grid-column:1/-1'));
     var fora = (s.longe || 0) + (s.antigo || 0);
     var nota = fora ? '<p class="text-xs muted" style="margin:10px 0 0">' + fora + ' ' + LL('documentos previstos desconsiderados del análisis (fecha prevista vencida hace más de 6 meses sin emisión, o a más de 3 meses en el futuro).', 'documentos previstos desconsiderados da análise (data prevista vencida há mais de 6 meses sem emissão, ou a mais de 3 meses no futuro).') + '</p>' : '';
