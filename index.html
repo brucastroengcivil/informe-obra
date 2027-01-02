@@ -1658,8 +1658,12 @@ html.restaurando #viewLogin { display: none !important; }
               <select class="input" id="suObra" style="max-width:420px" onchange="suEscolher(this.value)"></select>
               <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="suAdd()">＋ Agregar suministro</button>
               <button type="button" class="btn" data-variant="outline" data-size="sm" id="suSalvar" onclick="suSalvar()">💾 Guardado</button>
+              <button type="button" class="btn" data-variant="outline" data-size="sm" id="suBtnImp" onclick="document.getElementById('suArq').click()">📥 Importar CSV</button>
+              <input type="file" id="suArq" accept=".csv,text/csv,text/plain" class="hide" onchange="suImportar(this)">
             </div>
+            <div id="suImp"></div>
             <div id="suLista"></div>
+            <div id="suHist" style="margin-top:14px"></div>
           </section></div>
         </div>
         <div id="suAbaGraf" class="hide">
@@ -1876,7 +1880,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "18.5";
+  var APP_VERSION = "18.8";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -3698,27 +3702,37 @@ window.FIREBASE_CONFIG = {
   function suLinhasTxt(txt, max) { var w = String(txt || '').split(/\s+/), l = [], cur = ''; w.forEach(function (p) { if ((cur + ' ' + p).trim().length > max && cur) { l.push(cur); cur = p; } else cur = (cur + ' ' + p).trim(); }); if (cur) l.push(cur); return l.slice(0, 3); }
   function suSVG(filas, hoje) {
     var W = 1700, x0 = 20, labW = 340, cx0 = 372, step = 260, cw = 256, n = 22, hh = 58, y0 = 24, py = 98, pitch = 80, rh = 64, H = py + filas.length * pitch + 44;
+    var su_cid = 0;
     var poly = function (x, y, w, h, fill, extra) { return '<polygon points="' + x + ',' + y + ' ' + (x + w - n) + ',' + y + ' ' + (x + w) + ',' + (y + h / 2) + ' ' + (x + w - n) + ',' + (y + h) + ' ' + x + ',' + (y + h) + ' ' + (x + n) + ',' + (y + h / 2) + '" fill="' + fill + '" stroke="#ffffff" stroke-width="1.5" ' + (extra || '') + '/>'; };
+    var tc = function (x, y, t, sz, cor, bold) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-size="' + sz + '" font-weight="' + (bold ? 700 : 400) + '" fill="' + cor + '">' + esc(t) + '</text>'; };
     var tx = function (x, y, t, sz, cor, bold, anc) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anc || 'middle') + '" font-size="' + sz + '" font-weight="' + (bold ? 700 : 400) + '" fill="' + cor + '">' + esc(t) + '</text>'; };
     var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block"><rect width="' + W + '" height="' + H + '" fill="#ffffff"/>';
-    h += '<rect x="' + x0 + '" y="' + y0 + '" width="' + labW + '" height="' + hh + '" fill="#002060"/>' + tx(x0 + 14, y0 + 36, LL('Suministro', 'Suprimento'), 22, '#fff', 1, 'start');
+    h += '<rect x="' + x0 + '" y="' + y0 + '" width="' + labW + '" height="' + hh + '" fill="#002060"/>' + tc(x0 + labW / 2, y0 + hh / 2, LL('Suministro', 'Suprimento'), 22, '#fff', 1);
     var cols = [[LL('Fabricante', 'Fabricante'), '#1f3864']].concat(SU_ETAPAS.map(function (e) { return [LL(e[1], e[2]), e[3]]; }));
-    cols.forEach(function (c, i) { var x = cx0 + i * step; h += poly(x, y0, cw, hh, c[1]) + tx(x + cw / 2 + 6, y0 + 36, c[0], 21, '#fff', 1); });
+    cols.forEach(function (c, i) { var x = cx0 + i * step; h += poly(x, y0, cw, hh, c[1]) + tc(x + cw / 2, y0 + hh / 2, c[0], 21, '#fff', 1); });
     filas.forEach(function (f, r) {
       var y = py + r * pitch, cy = y + rh / 2;
       h += '<rect x="' + x0 + '" y="' + y + '" width="' + labW + '" height="' + rh + '" fill="#f1f3f8" stroke="#dfe3ec"/>';
-      var big = String(f.nombre || '').length > 60, ls = suLinhasTxt(f.nombre, big ? 40 : 30), sz = big ? 15 : 18, lh = big ? 17 : 20, base = cy - (ls.length - 1) * lh / 2 + sz / 3;
-      ls.forEach(function (t, i) { h += tx(x0 + 12, base + i * lh, t, sz, '#002060', 1, 'start'); });
-      h += poly(cx0, y, cw, rh, '#1f3864') + tx(cx0 + cw / 2 + 6, cy + 7, f.fabr || '—', 19, '#fff', 1);
+      var big = String(f.nombre || '').length > 60, ls = suLinhasTxt(f.nombre, big ? 40 : 30), sz = big ? 15 : 18, lh = big ? 17 : 20, base = cy - (ls.length - 1) * lh / 2;
+      ls.forEach(function (t, i) { h += tc(x0 + labW / 2, base + i * lh, t, sz, '#002060', 1); });
+      h += poly(cx0, y, cw, rh, '#1f3864') + tc(cx0 + cw / 2, cy, f.fabr || '—', 19, '#fff', 1);
       SU_ETAPAS.forEach(function (e, i) {
         var x = cx0 + (i + 1) * step, d = f[e[0]] || {}, ini = d.ini || '', fin = d.fin || '', ini0 = ini && ini <= hoje, fin0 = fin && fin <= hoje;
-        if (!ini && !fin) { h += poly(x, y, cw, rh, '#d9dde4') + tx(x + cw / 2 + 6, cy + 6, '—', 18, '#eef0f4', 1); return; }
-        var fill = ini0 ? e[3] : '#d9dde4', c1 = ini0 ? '#ffffff' : '#eef0f4', c2 = ini0 ? (fin0 ? '#ffffff' : '#0b2a3a') : '#eef0f4';
-        h += poly(x, y, cw, rh, fill) + tx(x + cw / 2 + 6, cy - 4, LL('Inicio: ', 'Início: ') + (suCurto(ini) || '—'), 16, c1, 1) + tx(x + cw / 2 + 6, cy + 17, LL('Fin: ', 'Fim: ') + (suCurto(fin) || '—'), 16, c2, 1);
+        if (!ini && !fin) { h += poly(x, y, cw, rh, '#d9dde4') + tc(x + cw / 2, cy, '—', 18, '#eef0f4', 1); return; }
+        var fill = ini0 ? e[3] : '#d9dde4', c1 = ini0 ? '#ffffff' : '#eef0f4', c2 = ini0 ? (fin0 ? '#ffffff' : '#0b2a3a') : '#eef0f4', shape;
+        if (ini0 && !fin0) {      // iniciada e não concluída: fundo claro + barra de avanço proporcional ao tempo decorrido
+          var ti = Date.parse(ini), tf = Date.parse(fin), th = Date.parse(hoje), pct = (fin && tf > ti) ? (th - ti) / (tf - ti) : 0.5;
+          pct = Math.max(0.1, Math.min(0.95, pct)); su_cid++;
+          var pts = x + ',' + y + ' ' + (x + cw - n) + ',' + y + ' ' + (x + cw) + ',' + (y + rh / 2) + ' ' + (x + cw - n) + ',' + (y + rh) + ' ' + x + ',' + (y + rh) + ' ' + (x + n) + ',' + (y + rh / 2);
+          shape = '<clipPath id="suc' + su_cid + '"><polygon points="' + pts + '"/></clipPath><polygon points="' + pts + '" fill="' + e[3] + '" fill-opacity="0.2" stroke="' + e[3] + '" stroke-width="2.5"/>' +
+            '<rect x="' + x + '" y="' + y + '" width="' + (cw * pct).toFixed(1) + '" height="' + rh + '" fill="' + e[3] + '" fill-opacity="0.6" clip-path="url(#suc' + su_cid + ')"/>';
+          c1 = '#0b2a3a';
+        } else shape = poly(x, y, cw, rh, fill);
+        h += shape + tc(x + cw / 2, cy - 11, LL('Inicio: ', 'Início: ') + (suCurto(ini) || '—'), 16, c1, 1) + tc(x + cw / 2, cy + 11, LL('Fin: ', 'Fim: ') + (suCurto(fin) || '—'), 16, c2, 1);
       });
     });
     var ly = H - 14;
-    h += tx(x0, ly, '■', 16, '#176b87', 1, 'start') + tx(x0 + 20, ly, LL('Etapa iniciada (fin en oscuro = en curso, en blanco = concluida)', 'Etapa iniciada (fim em escuro = em andamento, em branco = concluída)'), 14, '#475569', 0, 'start') + tx(x0 + 640, ly, '■', 16, '#c9ced8', 1, 'start') + tx(x0 + 660, ly, LL('Etapa por iniciar', 'Etapa a iniciar'), 14, '#475569', 0, 'start');
+    h += tx(x0, ly, '■', 16, '#176b87', 1, 'start') + tx(x0 + 20, ly, LL('Concluida (color pleno)', 'Concluída (cor cheia)'), 14, '#475569', 0, 'start') + tx(x0 + 250, ly, '◩', 17, '#176b87', 1, 'start') + tx(x0 + 274, ly, LL('En curso (barra = avance del plazo)', 'Em andamento (barra = avanço do prazo)'), 14, '#475569', 0, 'start') + tx(x0 + 640, ly, '■', 16, '#c9ced8', 1, 'start') + tx(x0 + 660, ly, LL('Etapa por iniciar', 'Etapa a iniciar'), 14, '#475569', 0, 'start');
     return h + '</svg>';
   }
   function renderSumin() {
@@ -3756,10 +3770,138 @@ window.FIREBASE_CONFIG = {
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">' + et + '</div></div>';
     }).join('');
     document.getElementById('suLista').innerHTML = h || '<p class="muted text-sm">' + LL('Aún no hay suministros en esta obra. Pulse “Agregar suministro”.', 'Ainda não há suprimentos nesta obra. Toque em “Adicionar suprimento”.') + '</p>';
-    suMarcar();
+    suMarcar(); suRenderImp(); suRenderHist();
+  }
+  // ---------- importação de CSV (matriz de suministros) + comparação com o mapa anterior ----------
+  var suImp = null;
+  function suCsv(txt) {
+    var rows = [], row = [], f = '', q = false, i, c;
+    for (i = 0; i < txt.length; i++) {
+      c = txt.charAt(i);
+      if (q) { if (c === '"') { if (txt.charAt(i + 1) === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"' && f === '') q = true;
+      else if (c === ';') { row.push(f); f = ''; }
+      else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+      else if (c !== '\r') f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function suData(s) {
+    var m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(String(s || '')); if (!m) return '';
+    var a = m[3].length === 2 ? '20' + m[3] : m[3], d = Number(m[1]), me = Number(m[2]);
+    if (me < 1 || me > 12 || d < 1 || d > 31) return '';
+    return a + '-' + pad2(me) + '-' + pad2(d);
+  }
+  function suLongo(iso) { return /^\d{4}-\d{2}-\d{2}/.test(iso || '') ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '—'; }
+  function suChave(s) { return semAcento(String(s || '')).replace(/\s+/g, ' ').trim(); }
+  function suDoCsv(txt) {
+    var rows = suCsv(txt), proyecto = String((rows[0] || [])[1] || '').trim(), itens = [], cur = null, IDX = { ing: [8, 9], fab: [10, 11], fat: [12, 13], lleg: [16, 17] };
+    function cols(r) { var o = {}, tem = false; Object.keys(IDX).forEach(function (k) { var a = suData(r[IDX[k][0]]), b = suData(r[IDX[k][1]]); o[k] = { ini: a, fin: b }; if (a || b) tem = true; }); return { o: o, tem: tem }; }
+    rows.forEach(function (r) {
+      var tipo = String(r[5] || '').trim(), nome = String(r[1] || '').replace(/\s+/g, ' ').trim();
+      if (/^previsto$/i.test(tipo)) { cur = null; if (nome) { cur = { nombre: nome, fabr: String(r[2] || '').replace(/\s+/g, ' ').trim(), prev: cols(r), real: null }; itens.push(cur); } }
+      else if (/^real/i.test(tipo) && cur) { var c = cols(r); if (c.tem) cur.real = c; }
+    });
+    var filas = itens.map(function (it) { var src = it.real || it.prev, f = { nombre: it.nombre, fabr: it.fabr }; SU_ETAPAS.forEach(function (e) { f[e[0]] = src.o[e[0]]; }); return f; });
+    return { proyecto: proyecto, filas: filas };
+  }
+  function suDif(antigas, novas) {
+    var usados = {}, res = { nuevos: [], eliminados: [], mod: [], iguais: 0 }, oldK = antigas.map(function (f) { return suChave(f.nombre); });
+    var par = novas.map(function (f) {
+      var k = suChave(f.nombre), j = oldK.findIndex(function (ok, ix) { return !usados[ix] && ok === k; });
+      if (j >= 0) usados[j] = 1; return j;
+    });
+    par = par.map(function (j, ix) {    // segunda tentativa: nome antigo contido no novo (ou o inverso)
+      if (j >= 0) return j; var k = suChave(novas[ix].nombre);
+      var t = oldK.findIndex(function (ok, jx) { return !usados[jx] && ok && k && (k.indexOf(ok) === 0 || ok.indexOf(k) === 0); });
+      if (t >= 0) usados[t] = 1; return t;
+    });
+    novas.forEach(function (n, ix) {
+      var j = par[ix]; if (j < 0) { res.nuevos.push(n); return; }
+      var a = antigas[j], lin = [];
+      if (suChave(a.fabr) !== suChave(n.fabr)) lin.push({ c: LL('Fabricante', 'Fabricante'), de: a.fabr || '—', a: n.fabr || '—' });
+      SU_ETAPAS.forEach(function (e) {
+        var x = a[e[0]] || {}, y = n[e[0]] || {};
+        [['ini', LL('Inicio', 'Início')], ['fin', LL('Fin', 'Fim')]].forEach(function (p) {
+          if ((x[p[0]] || '') !== (y[p[0]] || '')) {
+            var dd = (x[p[0]] && y[p[0]]) ? Math.round((Date.parse(y[p[0]]) - Date.parse(x[p[0]])) / 864e5) : null;
+            lin.push({ c: LL(e[1], e[2]) + ' · ' + p[1], de: suLongo(x[p[0]]), a: suLongo(y[p[0]]), d: dd });
+          }
+        });
+      });
+      if (lin.length) res.mod.push({ nombre: n.nombre, antes: a.nombre, lin: lin }); else res.iguais++;
+    });
+    antigas.forEach(function (a, j) { if (!usados[j]) res.eliminados.push(a); });
+    return res;
+  }
+  function suDifHTML(d, primeira) {
+    var chip = function (t, cor) { return '<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:' + cor + ';font-size:12px;font-weight:600;margin:0 6px 6px 0">' + t + '</span>'; };
+    var h = '<div>' + (primeira ? chip(LL('Primera carga', 'Primeira carga'), '#e6f0fb') : '') + chip('＋ ' + d.nuevos.length + ' ' + LL('nuevos', 'novos'), '#dcfce7') + chip('✎ ' + d.mod.length + ' ' + LL('con cambios', 'alterados'), '#fef3c7') + chip('✕ ' + d.eliminados.length + ' ' + LL('eliminados', 'removidos'), '#fee2e2') + chip('＝ ' + d.iguais + ' ' + LL('sin cambios', 'sem mudança'), '#eef0f4') + '</div>';
+    d.nuevos.forEach(function (n) { h += '<div class="text-sm" style="margin:4px 0"><b style="color:#15803d">＋ ' + esc(n.nombre) + '</b> <span class="muted">(' + esc(n.fabr || '—') + ')</span></div>'; });
+    d.mod.forEach(function (m) {
+      h += '<div style="margin:8px 0;padding:8px 10px;border-left:4px solid #f59e0b;background:#fffbeb;border-radius:6px"><b class="text-sm">✎ ' + esc(m.nombre) + '</b>';
+      m.lin.forEach(function (l) {
+        var dl = l.d == null ? '' : ' <b style="color:' + (l.d > 0 ? '#b91c1c' : '#15803d') + '">(' + (l.d > 0 ? '+' : '') + l.d + ' ' + LL('d', 'd') + ')</b>';
+        h += '<div class="text-sm">' + esc(l.c) + ': <span class="muted">' + esc(l.de) + '</span> → <b>' + esc(l.a) + '</b>' + dl + '</div>';
+      });
+      h += '</div>';
+    });
+    d.eliminados.forEach(function (n) { h += '<div class="text-sm" style="margin:4px 0"><b style="color:#b91c1c">✕ ' + esc(n.nombre) + '</b> <span class="muted">' + LL('(no viene en el archivo)', '(não veio no arquivo)') + '</span></div>'; });
+    if (!d.nuevos.length && !d.mod.length && !d.eliminados.length) h += '<p class="muted text-sm">' + LL('El archivo es idéntico al mapa actual.', 'O arquivo é idêntico ao mapa atual.') + '</p>';
+    return h;
+  }
+  function suDifLinhas(d) {
+    var l = [];
+    d.nuevos.forEach(function (n) { l.push('＋ ' + n.nombre); });
+    d.mod.forEach(function (m) { m.lin.forEach(function (x) { l.push('✎ ' + m.nombre + ' — ' + x.c + ': ' + x.de + ' → ' + x.a + (x.d == null ? '' : ' (' + (x.d > 0 ? '+' : '') + x.d + ' d)')); }); });
+    d.eliminados.forEach(function (n) { l.push('✕ ' + n.nombre); });
+    return l.slice(0, 80);
+  }
+  window.suImportar = async function (inp) {
+    var f = inp.files && inp.files[0]; inp.value = ''; if (!f || !su.obraId) return;
+    try {
+      var buf = await f.arrayBuffer(), txt = new TextDecoder('utf-8').decode(buf);
+      if (txt.indexOf('\uFFFD') !== -1) txt = new TextDecoder('windows-1252').decode(buf);
+      var r = suDoCsv(txt);
+      if (!r.filas.length) { window.skipUI.toast(LL('No encontré suministros en el archivo. ¿Es la matriz de suministros (CSV)?', 'Não encontrei suprimentos no arquivo. É a matriz de suprimentos (CSV)?'), { type: 'error', duration: 7000 }); return; }
+      var ex = suDe(su.obraId), antigas = ex ? (ex.filas || []).filter(function (x) { return String(x.nombre || '').trim(); }) : [];
+      suImp = { obraId: su.obraId, arquivo: f.name, proyecto: r.proyecto, filas: r.filas, dif: suDif(antigas, r.filas), primeira: !antigas.length };
+      suRenderImp();
+    } catch (e) { window.skipUI.toast(LL('No se pudo leer el archivo.', 'Não foi possível ler o arquivo.'), { type: 'error', duration: 6000 }); }
+  };
+  window.suImpCancelar = function () { suImp = null; suRenderImp(); };
+  window.suImpAplicar = async function () {
+    if (!suImp || suImp.obraId !== su.obraId) return;
+    if (su.dirty && !confirm(LL('Hay cambios sin guardar en esta obra; la importación los reemplazará. ¿Continuar?', 'Há alterações não salvas nesta obra; a importação vai substituí-las. Continuar?'))) return;
+    var o = db.obras.filter(function (x) { return x.id === su.obraId; })[0] || {}, ex = suDe(su.obraId), d = suImp.dif;
+    var hist = ((ex && ex.hist) || []).slice();
+    hist.unshift({ ts: new Date().toISOString(), arquivo: suImp.arquivo, n: { nuevos: d.nuevos.length, mod: d.mod.length, elim: d.eliminados.length, iguales: d.iguais }, lin: suDifLinhas(d) });
+    var doc = { id: su.obraId, obraId: su.obraId, obraNome: o.nome || '', projetoId: o.projetoId || '', projetoNome: o.projetoNome || projNome(o.projetoId), filas: clone(suImp.filas), hist: hist.slice(0, 8) };
+    var r = await gravar('sumin', doc, ex ? (Number(ex.rev) || 0) : undefined);
+    if (r) { su.dirty = false; su.rev = r.rev; su.filas = clone(suImp.filas); suImp = null; renderSumin(); window.skipUI.toast(LL('Importación aplicada.', 'Importação aplicada.'), { type: 'success' }); }
+  };
+  function suRenderImp() {
+    var el = document.getElementById('suImp'); if (!el) return;
+    if (!suImp || suImp.obraId !== su.obraId) { el.innerHTML = ''; return; }
+    var ob = db.obras.filter(function (o) { return o.id === suImp.obraId; })[0] || {}, rot = mtRotulo(ob), pk = suChave(String(suImp.proyecto).replace(/^proyecto\s+/i, ''));
+    var aviso = (pk && suChave(rot).indexOf(pk) < 0) ? '<div class="text-sm" style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:8px 10px;margin-bottom:8px">⚠ ' + LL('El archivo dice “' + esc(suImp.proyecto) + '” pero la obra seleccionada es “' + esc(rot) + '”. Verifique antes de aplicar.', 'O arquivo diz “' + esc(suImp.proyecto) + '” mas a obra selecionada é “' + esc(rot) + '”. Confira antes de aplicar.') + '</div>' : '';
+    el.innerHTML = '<div style="border:2px solid #004a99;border-radius:12px;padding:12px;margin-bottom:14px;background:#f8fbff"><div class="row gap-2 mb-2" style="flex-wrap:wrap;align-items:center"><b>📥 ' + LL('Importación: ', 'Importação: ') + esc(suImp.arquivo) + '</b><span class="muted text-sm">→ ' + esc(rot) + ' · ' + suImp.filas.length + ' ' + LL('suministros', 'suprimentos') + '</span></div>' + aviso +
+      '<div class="text-sm font-semibold mb-1">' + LL('Qué cambia respecto al mapa actual', 'O que muda em relação ao mapa atual') + '</div>' + suDifHTML(suImp.dif, suImp.primeira) +
+      '<div class="row gap-2 mt-3"><button type="button" class="btn" data-size="sm" onclick="suImpAplicar()">✔ ' + LL('Aplicar importación', 'Aplicar importação') + '</button><button type="button" class="btn" data-variant="outline" data-size="sm" onclick="suImpCancelar()">' + LL('Cancelar', 'Cancelar') + '</button></div></div>';
+  }
+  function suRenderHist() {
+    var el = document.getElementById('suHist'); if (!el) return;
+    var ex = suDe(su.obraId), hs = (ex && ex.hist) || [];
+    if (!hs.length) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="text-sm font-semibold mb-1">🕘 ' + LL('Cambios de las últimas importaciones', 'Mudanças das últimas importações') + '</div>' + hs.map(function (h, i) {
+      var dt = new Date(h.ts), tx = pad2(dt.getDate()) + '/' + pad2(dt.getMonth() + 1) + '/' + dt.getFullYear() + ' ' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes());
+      return '<details' + (i === 0 ? ' open' : '') + ' style="border:1px solid #dbe3f2;border-radius:10px;padding:6px 10px;margin-bottom:6px;background:#fff"><summary class="text-sm"><b>' + tx + '</b> · ' + esc(h.arquivo || '') + ' · ＋' + h.n.nuevos + ' ✎' + h.n.mod + ' ✕' + h.n.elim + '</summary>' +
+        (h.lin && h.lin.length ? h.lin.map(function (l) { return '<div class="text-sm" style="margin:2px 0">' + esc(l) + '</div>'; }).join('') : '<div class="muted text-sm">' + LL('Sin cambios.', 'Sem mudanças.') + '</div>') + '</details>';
+    }).join('');
   }
   function suMarcar() { var b = document.getElementById('suSalvar'); if (b) { b.setAttribute('data-variant', su.dirty ? 'default' : 'outline'); b.textContent = '💾 ' + (su.dirty ? LL('Guardar cambios', 'Salvar alterações') : LL('Guardado', 'Salvo')); } }
-  window.suEscolher = function (id) { if (su.dirty && su.obraId !== id && !confirm(LL('Hay cambios sin guardar en esta obra. ¿Descartarlos?', 'Há alterações não salvas nesta obra. Descartar?'))) { renderSumin(); return; } if (su.obraId !== id) su.dirty = false; suSel = id; renderSumin(); };
+  window.suEscolher = function (id) { if (su.dirty && su.obraId !== id && !confirm(LL('Hay cambios sin guardar en esta obra. ¿Descartarlos?', 'Há alterações não salvas nesta obra. Descartar?'))) { renderSumin(); return; } if (su.obraId !== id) { su.dirty = false; suImp = null; } suSel = id; renderSumin(); };
   window.suAbaSel = function (a) { suAba = a; renderSumin(); };
   window.suSet = function (i, campo, v) {
     var f = su.filas[i]; if (!f) return; var p = campo.split('.');
@@ -3776,7 +3918,7 @@ window.FIREBASE_CONFIG = {
     var mal = su.filas.filter(function (f) { return SU_ETAPAS.some(function (e) { var d = f[e[0]] || {}; return d.ini && d.fin && d.fin < d.ini; }); });
     if (mal.length && !confirm(LL('Hay etapas con fecha de fin anterior al inicio (' + mal[0].nombre + '). ¿Guardar igual?', 'Há etapas com fim anterior ao início (' + mal[0].nombre + '). Salvar mesmo assim?'))) return;
     var o = db.obras.filter(function (x) { return x.id === su.obraId; })[0] || {}, ex = suDe(su.obraId);
-    var doc = { id: su.obraId, obraId: su.obraId, obraNome: o.nome || '', projetoId: o.projetoId || '', projetoNome: o.projetoNome || projNome(o.projetoId), filas: clone(su.filas) };
+    var doc = { id: su.obraId, obraId: su.obraId, obraNome: o.nome || '', projetoId: o.projetoId || '', projetoNome: o.projetoNome || projNome(o.projetoId), filas: clone(su.filas), hist: (ex && ex.hist) || [] };
     var r = await gravar('sumin', doc, ex ? (Number(ex.rev) || 0) : undefined);
     if (r) { su.dirty = false; su.rev = r.rev; renderSumin(); window.skipUI.toast(LL('Suministros guardados.', 'Suprimentos salvos.'), { type: 'success' }); }
   };
