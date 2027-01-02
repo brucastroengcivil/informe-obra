@@ -1357,20 +1357,20 @@ html.restaurando #viewLogin { display: none !important; }
 
   <div class="app-main-wrap">
     <nav class="side-nav" aria-label="Navegación">
-      <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
-      <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
-      <button type="button" data-nav="catalogo" onclick="go('catalogo')">Mano de Obra y Equipos</button>
-      <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">Metrados</button>
-      <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">Proyectos</button>
-      <button type="button" data-nav="admin" onclick="go('admin')" id="navAdmin">Admin</button>
+      <button type="button" data-nav="inicio" onclick="go('inicio')">🏠 Inicio</button>
+      <button type="button" data-nav="dashboard" onclick="go('dashboard')">📊 Dashboard</button>
+      <button type="button" data-nav="catalogo" onclick="go('catalogo')">👷 Mano de Obra y Equipos</button>
+      <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">📑 Metrados</button>
+      <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">📐 Proyectos</button>
+      <button type="button" data-nav="admin" onclick="go('admin')" id="navAdmin">⚙️ Admin</button>
     </nav>
     <nav class="nav-bar" aria-label="Navegación">
-      <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
-      <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
-      <button type="button" data-nav="catalogo" onclick="go('catalogo')">Mano de Obra y Equipos</button>
-      <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">Metrados</button>
-      <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">Proyectos</button>
-      <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminM">Admin</button>
+      <button type="button" data-nav="inicio" onclick="go('inicio')">🏠 Inicio</button>
+      <button type="button" data-nav="dashboard" onclick="go('dashboard')">📊 Dashboard</button>
+      <button type="button" data-nav="catalogo" onclick="go('catalogo')">👷 Mano de Obra y Equipos</button>
+      <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">📑 Metrados</button>
+      <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">📐 Proyectos</button>
+      <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminM">⚙️ Admin</button>
     </nav>
 
     <main class="shell-container p-4" style="width:100%;">
@@ -1642,6 +1642,12 @@ html.restaurando #viewLogin { display: none !important; }
       <section id="vCtrl" class="hide">
         <div class="mb-3"><h2 class="font-bold" style="font-size:24px;margin:0">📐 Control de proyectos</h2><p class="muted text-sm">Documentos de ingeniería (planos, memorias, especificaciones) por obra: importe cada semana el CSV del sistema de seguimiento y vea qué cambió y qué está atrasado.</p></div>
         <p class="text-xs mb-2" id="ctrlErroRegras" style="color:#b42318">⚠️ No se pudo leer/guardar la colección “ctrl_projetos”: publique el nuevo archivo firestore.rules en Firebase.</p>
+        <div class="row gap-2 mb-3" id="ctrlAbas" style="flex-wrap:wrap">
+          <button type="button" class="btn" data-size="sm" id="ctrlAbaB1" onclick="ctrlAbaSel('ctrl')">📋 Control</button>
+          <button type="button" class="btn" data-size="sm" id="ctrlAbaB2" onclick="ctrlAbaSel('graf')">📈 Gráficos</button>
+        </div>
+        <div id="ctrlGraf" class="hide"></div>
+        <div id="ctrlAbaCtrl">
         <div class="card mb-3"><header><h3>Resumen por obra</h3></header><section id="ctrlResumo" style="overflow:auto"></section></div>
         <div class="card"><header><h3>Detalle de la obra</h3></header><section>
           <div class="row gap-2 mb-3" style="flex-wrap:wrap;align-items:center">
@@ -1651,6 +1657,7 @@ html.restaurando #viewLogin { display: none !important; }
           </div>
           <div id="ctrlDet"></div>
         </section></div>
+        </div>
       </section>
       <section id="vDash" class="hide">
         <div class="row between items-center mb-3" style="flex-wrap:wrap;gap:10px">
@@ -1694,12 +1701,12 @@ html.restaurando #viewLogin { display: none !important; }
   </div>
 
   <nav class="sticky-bottom-nav" aria-label="Navegación móvil">
-    <button type="button" data-nav="inicio" onclick="go('inicio')">Inicio</button>
-      <button type="button" data-nav="dashboard" onclick="go('dashboard')">Dashboard</button>
-    <button type="button" data-nav="catalogo" onclick="go('catalogo')">Mano de Obra y Equipos</button>
-    <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">Metrados</button>
-      <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">Proyectos</button>
-    <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminB">Admin</button>
+    <button type="button" data-nav="inicio" onclick="go('inicio')">🏠 Inicio</button>
+      <button type="button" data-nav="dashboard" onclick="go('dashboard')">📊 Dashboard</button>
+    <button type="button" data-nav="catalogo" onclick="go('catalogo')">👷 Mano de Obra y Equipos</button>
+    <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">📑 Metrados</button>
+      <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">📐 Proyectos</button>
+    <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminB">⚙️ Admin</button>
   </nav>
 
   <div class="guia-nav hide no-print" id="guiaNav">
@@ -1834,7 +1841,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "16.5";
+  var APP_VERSION = "16.8";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2400,15 +2407,15 @@ window.FIREBASE_CONFIG = {
     document.getElementById('fMios').textContent = t('mios');
     document.getElementById('busca').placeholder = lang === 'pt' ? 'Buscar por obra ou projeto' : 'Buscar por obra o proyecto';
     document.getElementById('sInicio').textContent = t('subInicio');
-    document.getElementById('navAdmin').textContent = t('admin');
-    document.getElementById('navAdminM').textContent = t('admin');
-    document.getElementById('navAdminB').textContent = t('admin');
-    document.querySelectorAll('[data-nav="inicio"]').forEach(function (b) { b.textContent = t('inicio'); });
-    document.querySelectorAll('[data-nav="catalogo"]').forEach(function (b) { b.textContent = t('catalogo'); });
+    document.getElementById('navAdmin').textContent = '⚙️ ' + t('admin');
+    document.getElementById('navAdminM').textContent = '⚙️ ' + t('admin');
+    document.getElementById('navAdminB').textContent = '⚙️ ' + t('admin');
+    document.querySelectorAll('[data-nav="inicio"]').forEach(function (b) { b.textContent = '🏠 ' + t('inicio'); });
+    document.querySelectorAll('[data-nav="catalogo"]').forEach(function (b) { b.textContent = '👷 ' + t('catalogo'); });
     var ct = document.getElementById('catTitulo'); if (ct) ct.textContent = t('catalogo');
-    document.querySelectorAll('[data-nav="dashboard"]').forEach(function (b) { b.textContent = 'Dashboard'; });
-    document.querySelectorAll('[data-nav="metrados"]').forEach(function (b) { b.textContent = 'Metrados'; });
-    document.querySelectorAll('[data-nav="ctrl"]').forEach(function (b) { b.textContent = LL('Proyectos', 'Projetos'); });
+    document.querySelectorAll('[data-nav="dashboard"]').forEach(function (b) { b.textContent = '📊 Dashboard'; });
+    document.querySelectorAll('[data-nav="metrados"]').forEach(function (b) { b.textContent = '📑 Metrados'; });
+    document.querySelectorAll('[data-nav="ctrl"]').forEach(function (b) { b.textContent = '📐 ' + LL('Proyectos', 'Projetos'); });
     document.getElementById('vazioInformes').textContent = t('vazio');
   }
 
@@ -3452,12 +3459,16 @@ window.FIREBASE_CONFIG = {
     });
     return { docs: docs, linhas: linhas };
   }
+  function ctrlHorizonte(hoje) {                 // hoje + 3 meses (AAAA-MM-DD): previstos sem emitir com data além disto são desconsiderados
+    var d = new Date(hoje + 'T12:00:00'); d.setMonth(d.getMonth() + 3);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
   function ctrlClasse(d, hoje) {                 // grupo do estado + atraso (dias) em relação a hoje
     var ek = d.ek || '', g, lim = '', atr = 0, apr = 0;
     if (ek === 'aprobado' || ek === 'aprobado para ejecucion') { g = 'aprov'; if (d.de && d.pa && d.de > d.pa) apr = ctrlDia(d.de, d.pa); }
     else if (ek === 'cancelado') g = 'cancel';
     else if (ek === 'obsolete') g = 'obs';
-    else if (ek === 'previsto') { g = 'prev'; lim = d.pe; }
+    else if (ek === 'previsto') { g = (d.pe && !d.pi && d.pe > ctrlHorizonte(hoje)) ? 'longe' : 'prev'; lim = d.pe; }
     else if (ek === 'reprobado' || ek === 'aprobado con comentarios') { g = 'coment'; lim = d.pa; }
     else { g = 'rev'; lim = d.pa; }
     if (lim && hoje > lim && (g === 'prev' || g === 'rev' || g === 'coment')) atr = ctrlDia(hoje, lim);
@@ -3484,10 +3495,10 @@ window.FIREBASE_CONFIG = {
   }
   function ctrlDe(obraId) { return (db.ctrl || []).filter(function (x) { return x.id === obraId; })[0] || null; }
   function ctrlStats(docs, hoje) {
-    var s = { n: docs.length, aprov: 0, rev: 0, prev: 0, coment: 0, cancel: 0, atrasados: [], aprovAtr: 0, prox: 0 };
+    var s = { n: 0, longe: 0, aprov: 0, rev: 0, prev: 0, coment: 0, cancel: 0, atrasados: [], aprovAtr: 0, prox: 0 };
     docs.forEach(function (d) {
       var c = ctrlClasse(d, hoje); if (c.g === 'obs') return;
-      s[c.g] = (s[c.g] || 0) + 1; if (c.g === 'aprov' && c.apr > 0) s.aprovAtr++;
+      s[c.g] = (s[c.g] || 0) + 1; if (c.g === 'longe') return; s.n++; if (c.g === 'aprov' && c.apr > 0) s.aprovAtr++;
       if (c.atr > 0) s.atrasados.push({ d: d, atr: c.atr });
       else if (c.lim && c.g !== 'aprov' && c.g !== 'cancel' && ctrlDia(c.lim, hoje) <= 7) s.prox++;
     });
@@ -3495,7 +3506,7 @@ window.FIREBASE_CONFIG = {
     s.ativos = s.n - s.cancel; s.pct = s.ativos ? Math.round(100 * s.aprov / s.ativos) : 0;
     return s;
   }
-  var CTRL_BADGE = { aprov: ['#dcfce7', '#166534'], rev: ['#dbeafe', '#1e40af'], prev: ['#f1f5f9', '#475569'], coment: ['#fef3c7', '#92400e'], cancel: ['#fee2e2', '#991b1b'], obs: ['#f1f5f9', '#94a3b8'] };
+  var CTRL_BADGE = { aprov: ['#dcfce7', '#166534'], rev: ['#dbeafe', '#1e40af'], prev: ['#f1f5f9', '#475569'], coment: ['#fef3c7', '#92400e'], cancel: ['#fee2e2', '#991b1b'], longe: ['#f1f5f9', '#94a3b8'], obs: ['#f1f5f9', '#94a3b8'] };
   function ctrlBadge(d, g) { var c = CTRL_BADGE[g] || CTRL_BADGE.rev; return '<span style="background:' + c[0] + ';color:' + c[1] + ';padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">' + esc(d.e || '—') + '</span>'; }
   function ctrlTextoMud(m) {
     var p = [];
@@ -3508,6 +3519,79 @@ window.FIREBASE_CONFIG = {
     return p.join(' · ');
   }
   function ctrlObras() { return db.obras.slice().sort(function (a, b) { return mtRotulo(a).localeCompare(mtRotulo(b)); }); }
+  // ---------- Control de proyectos · pestaña de gráficos ----------
+  var ctrlAba = 'ctrl';
+  var CTRL_COR = { aprov: '#22b04b', rev: '#3b82f6', coment: '#f59e0b', prev: '#94a3b8', cancel: '#ef4444' };
+  function ctrlNomeG(g) { return { aprov: LL('Aprobados', 'Aprovados'), rev: LL('En revisión', 'Em revisão'), coment: LL('Con comentarios / reprobados', 'Com comentários / reprovados'), prev: LL('Previstos', 'Previstos'), cancel: LL('Cancelados', 'Cancelados') }[g]; }
+  var CTRL_ORDG = ['aprov', 'rev', 'coment', 'prev', 'cancel'];
+  function ctrlLegenda() { return '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0">' + CTRL_ORDG.map(function (g) { return '<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + CTRL_COR[g] + ';margin-right:5px;vertical-align:-1px"></i>' + ctrlNomeG(g) + '</span>'; }).join('') + '</div>'; }
+  function ctrlBarrasEmp(linhas) {               // linhas: [{rot, seg:[{g,v}], tot, extra}] -> barras horizontais empilhadas (100%)
+    return '<div>' + linhas.map(function (l) {
+      var tot = l.tot || 1;
+      return '<div style="display:flex;align-items:center;gap:10px;margin:7px 0;cursor:pointer" onclick="ctrlEscolher(\'' + l.id + '\')"><div style="width:190px;font-size:13px;font-weight:600;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(l.rot) + '">' + esc(l.rot) + '</div>' +
+        '<div style="flex:1;display:flex;height:26px;border-radius:7px;overflow:hidden;background:#eef2f8">' + l.seg.filter(function (x) { return x.v > 0; }).map(function (x) {
+          return '<div title="' + esc(ctrlNomeG(x.g)) + ': ' + x.v + '" style="width:' + (100 * x.v / tot) + '%;background:' + CTRL_COR[x.g] + ';color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">' + (x.v / tot > 0.06 ? x.v : '') + '</div>';
+        }).join('') + '</div><div style="width:86px;font-size:12px;flex:none;text-align:right">' + l.extra + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function ctrlDonut(seg, centro, sub) {
+    var tot = seg.reduce(function (a, x) { return a + x.v; }, 0) || 1, R = 70, C = 2 * Math.PI * R, off = 0, h = '<svg viewBox="0 0 200 200" width="220" height="220" style="flex:none"><circle cx="100" cy="100" r="' + R + '" fill="none" stroke="#eef2f8" stroke-width="28"/>';
+    seg.forEach(function (x) { if (x.v <= 0) return; var len = C * x.v / tot; h += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + CTRL_COR[x.g] + '" stroke-width="28" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 100 100)"><title>' + esc(ctrlNomeG(x.g)) + ': ' + x.v + '</title></circle>'; off += len; });
+    return h + '<text x="100" y="104" text-anchor="middle" font-size="34" font-weight="800" fill="#0a2a66">' + centro + '</text><text x="100" y="126" text-anchor="middle" font-size="12" fill="#64748b">' + sub + '</text></svg>';
+  }
+  function ctrlColunas(itens, cor, alt) {         // itens: [{rot, v, cor?}]
+    var max = Math.max.apply(null, itens.map(function (x) { return x.v; }).concat([1])), W = Math.max(itens.length * 46, 300), H = alt || 170, h = '<div style="overflow-x:auto"><svg viewBox="0 0 ' + W + ' ' + (H + 34) + '" width="' + W + '" height="' + (H + 34) + '">';
+    itens.forEach(function (x, i) {
+      var bh = Math.round((H - 22) * x.v / max), xx = i * 46 + 8;
+      h += '<rect x="' + xx + '" y="' + (H - bh) + '" width="30" height="' + bh + '" rx="4" fill="' + (x.cor || cor) + '"><title>' + esc(x.rot) + ': ' + x.v + '</title></rect><text x="' + (xx + 15) + '" y="' + (H - bh - 5) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">' + (x.v || '') + '</text><text x="' + (xx + 15) + '" y="' + (H + 15) + '" text-anchor="middle" font-size="10" fill="#64748b">' + esc(x.rot) + '</text>';
+    });
+    return h + '</svg></div>';
+  }
+  function ctrlLinha(pts) {                       // pts: [{rot, v}] valores 0-100
+    var W = 560, H = 160, n = pts.length, h = '<svg viewBox="0 0 ' + (W + 40) + ' ' + (H + 40) + '" width="100%" style="max-width:640px">';
+    [0, 50, 100].forEach(function (g) { var y = 10 + H - H * g / 100; h += '<line x1="34" x2="' + (W + 34) + '" y1="' + y + '" y2="' + y + '" stroke="#e5e9f1"/><text x="28" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#64748b">' + g + '%</text>'; });
+    var xy = pts.map(function (p, i) { return [34 + (n > 1 ? i * W / (n - 1) : W / 2), 10 + H - H * p.v / 100]; });
+    h += '<polyline fill="none" stroke="#22b04b" stroke-width="3" points="' + xy.map(function (q) { return q.join(','); }).join(' ') + '"/>';
+    pts.forEach(function (p, i) { h += '<circle cx="' + xy[i][0] + '" cy="' + xy[i][1] + '" r="4.5" fill="#22b04b"><title>' + esc(p.rot) + ': ' + p.v + '%</title></circle><text x="' + xy[i][0] + '" y="' + (xy[i][1] - 9) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">' + p.v + '%</text><text x="' + xy[i][0] + '" y="' + (H + 30) + '" text-anchor="middle" font-size="10" fill="#64748b">' + esc(p.rot) + '</text>'; });
+    return h + '</svg>';
+  }
+  function renderCtrlGraf() {
+    var hoje = hojeISO(), obras = ctrlObras(), com = obras.filter(function (o) { return ctrlDe(o.id); }), el = document.getElementById('ctrlGraf');
+    if (!com.length) { el.innerHTML = '<div class="card"><section><p class="muted text-sm">' + LL('Aún no hay datos: importe un CSV en la pestaña “Control”.', 'Ainda não há dados: importe um CSV na aba “Controle”.') + '</p></section></div>'; return; }
+    var card = function (tit, corpo, extra) { return '<div class="card mb-3"' + (extra || '') + '><header><h3>' + tit + '</h3></header><section>' + corpo + '</section></div>'; };
+    var h = '', linhas = com.map(function (o) {
+      var x = ctrlDe(o.id), s = ctrlStats(x.atual.docs, hoje);
+      return { id: o.id, rot: mtRotulo(o), s: s, seg: CTRL_ORDG.map(function (g) { return { g: g, v: s[g] || 0 }; }), tot: s.n, extra: s.pct + '% ' + LL('aprob.', 'aprov.') };
+    });
+    h += card('📊 ' + LL('Estado de los documentos por obra', 'Status dos documentos por obra'), ctrlLegenda() + ctrlBarrasEmp(linhas) + '<p class="text-xs muted">' + LL('Clic en una obra para ver su detalle abajo.', 'Clique numa obra para ver o detalhe abaixo.') + '</p>');
+    var maxAt = Math.max.apply(null, linhas.map(function (l) { return l.s.atrasados.length; }).concat([1]));
+    h += card('⏰ ' + LL('Documentos atrasados por obra', 'Documentos atrasados por obra'), ctrlColunas(linhas.map(function (l) { return { rot: l.rot.split('›').pop().trim().slice(0, 7), v: l.s.atrasados.length, cor: l.s.atrasados.length ? '#b42318' : '#22b04b' }; }), '#b42318'));
+    // ---- obra selecionada
+    var sel = ctrlSel && ctrlDe(ctrlSel) ? ctrlSel : com[0].id, ob = db.obras.filter(function (o) { return o.id === sel; })[0] || {}, x = ctrlDe(sel), docs = x.atual.docs, s = ctrlStats(docs, hoje);
+    var opts = com.map(function (o) { return '<option value="' + o.id + '"' + (o.id === sel ? ' selected' : '') + '>' + esc(mtRotulo(o)) + '</option>'; }).join('');
+    h += '<div class="card mb-3"><header><h3>🔎 ' + LL('Detalle de la obra', 'Detalhe da obra') + '</h3></header><section><select class="input" style="max-width:420px;margin-bottom:10px" onchange="ctrlEscolher(this.value)">' + opts + '</select><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">' +
+      ctrlDonut(CTRL_ORDG.map(function (g) { return { g: g, v: s[g] || 0 }; }), s.pct + '%', LL('aprobado', 'aprovado')) + '<div>' + ctrlLegenda().replace('margin:6px 0', 'flex-direction:column;gap:6px;margin:0') + '<p class="text-sm"><b>' + s.n + '</b> ' + LL('documentos · ', 'documentos · ') + '<b style="color:#b42318">' + s.atrasados.length + '</b> ' + LL('atrasados', 'atrasados') + '</p></div></div></section></div>';
+    // por tipo de documento
+    var tipos = {}; docs.forEach(function (d) {
+      var c = ctrlClasse(d, hoje); if (c.g === 'obs' || c.g === 'longe') return;
+      var tp = (d.k.match(/^[A-Z]+-([A-Z]{2})/) || [])[1] || '??'; tipos[tp] = tipos[tp] || { aprov: 0, rev: 0, coment: 0, prev: 0, cancel: 0, n: 0 }; tipos[tp][c.g]++; tipos[tp].n++;
+    });
+    var lt = Object.keys(tipos).sort().map(function (tp) { var t0 = tipos[tp]; return { id: sel, rot: tp + ' · ' + (CTRL_TIPOS[tp] || LL('Otros', 'Outros')), seg: CTRL_ORDG.map(function (g) { return { g: g, v: t0[g] }; }), tot: t0.n, extra: t0.n + ' ' + LL('docs', 'docs') }; });
+    h += card('🗂️ ' + LL('Por tipo de documento', 'Por tipo de documento'), ctrlLegenda() + ctrlBarrasEmp(lt));
+    // faixas de atraso
+    var fx = [[1, 30, '1-30 d'], [31, 90, '31-90 d'], [91, 180, '91-180 d'], [181, 99999, '>180 d']].map(function (f) { return { rot: f[2], v: s.atrasados.filter(function (a) { return a.atr >= f[0] && a.atr <= f[1]; }).length }; });
+    h += card('⏳ ' + LL('Antigüedad de los atrasos', 'Idade dos atrasos'), ctrlColunas(fx, '#b42318'));
+    // aprovações por mês (últimos 12 meses)
+    var meses = [], d0 = new Date(hoje + 'T12:00:00'), i;
+    for (i = 11; i >= 0; i--) { var dm = new Date(d0.getFullYear(), d0.getMonth() - i, 1); meses.push({ k: dm.getFullYear() + '-' + pad2(dm.getMonth() + 1), rot: pad2(dm.getMonth() + 1) + '/' + String(dm.getFullYear()).slice(2), v: 0 }); }
+    docs.forEach(function (d) { if (ctrlClasse(d, hoje).g !== 'aprov' || !d.de) return; var m = meses.filter(function (q) { return q.k === d.de.slice(0, 7); })[0]; if (m) m.v++; });
+    h += card('✅ ' + LL('Aprobaciones por mes (últimos 12 meses)', 'Aprovações por mês (últimos 12 meses)'), ctrlColunas(meses, '#22b04b'));
+    // evolução (importações com totais)
+    var ev = (x.historico || []).filter(function (e) { return e.st; }).reverse();
+    h += card('📈 ' + LL('Evolución del % aprobado por importación', 'Evolução do % aprovado por importação'), ev.length >= 2 ? ctrlLinha(ev.map(function (e) { return { rot: fmtDM(e.em.slice(0, 10)), v: e.st.pct }; })) : '<p class="muted text-sm">' + LL('Se dibuja a partir de la segunda importación hecha con esta versión.', 'É desenhado a partir da segunda importação feita com esta versão.') + '</p>');
+    el.innerHTML = h;
+  }
+  window.ctrlAbaSel = function (a) { ctrlAba = a; renderCtrl(); };
   function renderCtrl() {
     if (!temPerm('controle_projetos')) return;
     document.getElementById('ctrlErroRegras').classList.toggle('hide', !ctrlErro);
@@ -3519,6 +3603,12 @@ window.FIREBASE_CONFIG = {
       sel.setAttribute('data-sig', sig);
     }
     sel.value = ctrlSel;
+    document.getElementById('ctrlAbaB1').setAttribute('data-variant', ctrlAba === 'ctrl' ? 'default' : 'outline');
+    document.getElementById('ctrlAbaB2').setAttribute('data-variant', ctrlAba === 'graf' ? 'default' : 'outline');
+    document.getElementById('ctrlAbaB1').textContent = '📋 ' + LL('Control', 'Controle'); document.getElementById('ctrlAbaB2').textContent = '📈 ' + LL('Gráficos', 'Gráficos');
+    document.getElementById('ctrlAbaCtrl').classList.toggle('hide', ctrlAba !== 'ctrl');
+    document.getElementById('ctrlGraf').classList.toggle('hide', ctrlAba !== 'graf');
+    if (ctrlAba === 'graf') { renderCtrlGraf(); return; }
     // ---- resumo por obra
     var com = obras.filter(function (o) { return ctrlDe(o.id); });
     document.getElementById('ctrlResumo').innerHTML = com.length ? '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr class="text-xs muted" style="text-align:left"><th>' + LL('Obra', 'Obra') + '</th><th>' + LL('Última importación', 'Última importação') + '</th><th style="text-align:right">' + LL('Docs', 'Docs') + '</th><th style="text-align:right">' + LL('Aprobados', 'Aprovados') + '</th><th style="text-align:right">' + LL('En revisión', 'Em revisão') + '</th><th style="text-align:right">' + LL('Previstos', 'Previstos') + '</th><th style="text-align:right">' + LL('Atrasados', 'Atrasados') + '</th><th>' + LL('Cambios', 'Mudanças') + '</th></tr></thead><tbody>' + com.map(function (o) {
@@ -3532,7 +3622,7 @@ window.FIREBASE_CONFIG = {
     if (h0 && !h0.primeira) (h0.mud || []).forEach(function (m) { mudMap[m.k] = m; });
     var kp = function (v, l, cor, g) { var at = ctrlF.g === g; return '<div ' + (g ? 'onclick="ctrlGrupo(\'' + g + '\')" title="' + LL('Clic para filtrar', 'Clique para filtrar') + '" ' : '') + 'style="' + (g ? 'cursor:pointer;' : '') + (at ? 'outline:3px solid #004a99;' : '') + 'flex:1;min-width:110px;background:#f6f9ff;border:1px solid #e3eaf7;border-radius:12px;padding:10px 12px"><div style="font-size:26px;font-weight:800;color:' + (cor || '#0a2a66') + '">' + v + '</div><div class="text-xs muted">' + l + '</div></div>'; };
     var h = '<p class="text-xs muted mb-2">' + LL('Datos de ', 'Dados de ') + '<b>' + fmtData((x.atual.em || '').slice(0, 10)) + '</b> · ' + esc(x.atual.arq || '') + ' · ' + LL('importado por ', 'importado por ') + esc(x.atual.por || '') + ' · ' + LL('atrasos calculados a hoy ', 'atrasos calculados até hoje ') + fmtData(hoje) + '</p>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kp(s.n, LL('Documentos', 'Documentos'), '', 'todos') + kp(s.aprov + ' <span style="font-size:14px">(' + s.pct + '%)</span>', LL('Aprobados', 'Aprovados'), '#166534', 'aprov') + kp(s.rev, LL('En revisión', 'Em revisão'), '#1e40af', 'rev') + kp(s.coment, LL('Con comentarios / reprobados', 'Com comentários / reprovados'), '#92400e', 'coment') + kp(s.prev, LL('Previstos (sin emitir)', 'Previstos (sem emitir)'), '', 'prev') + kp(s.atrasados.length, LL('Atrasados', 'Atrasados'), s.atrasados.length ? '#b42318' : '#166534', 'atr') + kp(s.prox, LL('Vencen en 7 días', 'Vencem em 7 dias'), '#92400e', 'prox') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kp(s.n, LL('Documentos', 'Documentos'), '', 'todos') + kp(s.aprov + ' <span style="font-size:14px">(' + s.pct + '%)</span>', LL('Aprobados', 'Aprovados'), '#166534', 'aprov') + kp(s.rev, LL('En revisión', 'Em revisão'), '#1e40af', 'rev') + kp(s.coment, LL('Con comentarios / reprobados', 'Com comentários / reprovados'), '#92400e', 'coment') + kp(s.prev, LL('Previstos (sin emitir)', 'Previstos (sem emitir)'), '', 'prev') + kp(s.atrasados.length, LL('Atrasados', 'Atrasados'), s.atrasados.length ? '#b42318' : '#166534', 'atr') + kp(s.prox, LL('Vencen en 7 días', 'Vencem em 7 dias'), '#92400e', 'prox') + (s.longe ? kp(s.longe, LL('Previstos a +3 meses (no considerados)', 'Previstos a +3 meses (desconsiderados)'), '#94a3b8', 'longe') : '') + '</div>' +
       '<div style="height:10px;background:#e5e9f1;border-radius:6px;overflow:hidden;margin-bottom:12px"><div style="width:' + s.pct + '%;height:100%;background:#22b04b"></div></div>';
     // mudanças
     if (h0 && !h0.primeira) {
@@ -3548,10 +3638,11 @@ window.FIREBASE_CONFIG = {
       }).join('') + '</div>';
     }
     // tabela
-    var ordem = { coment: 1, rev: 2, prev: 3, aprov: 4, cancel: 5, obs: 6 };
+    var ordem = { coment: 1, rev: 2, prev: 3, aprov: 4, cancel: 5, longe: 6, obs: 7 };
     var q = norm(ctrlF.q), lista = docs.map(function (d) { return { d: d, c: ctrlClasse(d, hoje) }; }).filter(function (o) {
       if (q && norm(o.d.k + ' ' + o.d.d + ' ' + o.d.t).indexOf(q) === -1) return false;
       if (ctrlF.est && o.d.ek !== ctrlF.est) return false;
+      if (o.c.g === 'longe' && ctrlF.g !== 'longe') return false;
       if (ctrlF.g === 'atr' && !(o.c.atr > 0)) return false; if (ctrlF.g === 'prox' && !(o.c.atr <= 0 && o.c.lim && o.c.g !== 'aprov' && o.c.g !== 'cancel' && ctrlDia(o.c.lim, hoje) <= 7)) return false;
       if (ctrlF.g && ctrlF.g !== 'todos' && ctrlF.g !== 'atr' && ctrlF.g !== 'prox' && o.c.g !== ctrlF.g) return false; if (ctrlF.atr && !(o.c.atr > 0)) return false; if (ctrlF.mud && !mudMap[o.d.k]) return false; return true;
     }).sort(function (a, b) { return (b.c.atr > 0) - (a.c.atr > 0) || b.c.atr - a.c.atr || (ordem[a.c.g] || 9) - (ordem[b.c.g] || 9) || a.d.k.localeCompare(b.d.k); });
@@ -3591,7 +3682,7 @@ window.FIREBASE_CONFIG = {
       if (ex && !mud.length && ex.atual.em && ex.atual.em.slice(0, 10) === corte) { window.skipUI.toast(LL('Este archivo ya estaba importado (sin cambios).', 'Este arquivo já estava importado (sem mudanças).'), { type: 'info' }); return; }
       var msg = LL('Importar ', 'Importar ') + res.docs.length + LL(' documentos en ', ' documentos em ') + mtRotulo(ob) + '?' + (ant ? '\n\n' + rs.estado + LL(' cambios de estado, ', ' mudanças de estado, ') + rs.rev + LL(' revisiones nuevas, ', ' revisões novas, ') + rs.novos + LL(' nuevos, ', ' novos, ') + rs.datas + LL(' fechas modificadas, ', ' datas modificadas, ') + rs.retirados + LL(' retirados.', ' retirados.') : '\n\n' + LL('Primera importación de esta obra.', 'Primeira importação desta obra.'));
       if (!confirm(msg)) return;
-      var ent = { em: corte, por: sessao.email, arq: f.name, n: res.docs.length, res: rs, mud: mud.slice(0, 300) }; if (!ant) ent.primeira = true;
+      var stv = ctrlStats(res.docs, hojeISO()), ent = { em: corte, por: sessao.email, arq: f.name, n: res.docs.length, res: rs, mud: mud.slice(0, 300), st: { n: stv.n, aprov: stv.aprov, rev: stv.rev, coment: stv.coment, prev: stv.prev, atr: stv.atrasados.length, pct: stv.pct } }; if (!ant) ent.primeira = true;
       var doc = { id: ctrlSel, obraId: ctrlSel, obraNome: ob.nome || '', projetoId: ob.projetoId || '', projetoNome: ob.projetoNome || projNome(ob.projetoId), atual: { em: corte, por: sessao.email, arq: f.name, docs: res.docs }, historico: [ent].concat(ex ? (ex.historico || []) : []).slice(0, 12) };
       var r = await gravar('ctrl', doc, ex ? (Number(ex.rev) || 0) : undefined);
       if (r) { ctrlF = { q: '', est: '', atr: false, mud: false, g: '' }; renderCtrl(); window.skipUI.toast(LL('Importado: ', 'Importado: ') + res.docs.length + LL(' documentos.', ' documentos.'), { type: 'success' }); }
