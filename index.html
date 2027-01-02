@@ -1137,6 +1137,13 @@ pre.preview { white-space: pre-wrap; background: var(--bg); border: 1px solid va
 }
 .side-nav button { text-align: left; border: 0; background: transparent; padding: 10px 12px; border-radius: 8px; cursor: pointer; font: inherit; color: var(--text); }
 .side-nav button.active { background: #004a99; color: #fff; }
+.nav-grp > button { width: 100%; position: relative; padding-right: 30px; }
+.nav-grp > button::after { content: '▸'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; opacity: .8; }
+.nav-grp.open > button::after { content: '▾'; }
+.nav-sub { display: none; flex-direction: column; gap: 2px; margin: 4px 0 2px 16px; padding-left: 8px; border-left: 2px solid #d5e1f5; }
+.nav-grp.open > .nav-sub { display: flex; }
+.side-nav .nav-sub button { padding: 7px 10px; font-size: 14px; width: 100%; }
+.side-nav .nav-sub button.active { background: #e6f0fb; color: #004a99; font-weight: 700; }
 .side-nav button:focus-visible, .sticky-bottom-nav button:focus-visible { outline: 2px solid #004a99; outline-offset: 2px; }
 
 /* ---- botão flutuante + ---- */
@@ -1357,11 +1364,9 @@ html.restaurando #viewLogin { display: none !important; }
 
   <div class="app-main-wrap">
     <nav class="side-nav" aria-label="Navegación">
-      <button type="button" data-nav="inicio" onclick="go('inicio')">🏠 Inicio</button>
-      <button type="button" data-nav="dashboard" onclick="go('dashboard')">📊 Dashboard</button>
-      <button type="button" data-nav="catalogo" onclick="go('catalogo')">👷 Mano de Obra y Equipos</button>
-      <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">📑 Metrados</button>
-      <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">📐 Proyectos</button>
+      <div class="nav-grp open" data-grp="inf"><button type="button" data-nav="inf" onclick="navGrupo('inf')">📝 Informes</button><div class="nav-sub"><button type="button" data-nav="inicio" data-sub="inf:inicio" onclick="go('inicio')">📋 Listado</button><button type="button" data-nav="dashboard" data-sub="inf:dashboard" onclick="go('dashboard')">📊 Dashboard</button><button type="button" data-nav="catalogo" data-sub="inf:catalogo" onclick="go('catalogo')">👷 Mano de Obra y Equipos</button><button type="button" data-nav="metrados" data-sub="inf:metrados" onclick="go('metrados')" class="hide">📑 Metrados</button></div></div>
+      <div class="nav-grp" data-grp="ctrl"><button type="button" data-nav="ctrl" onclick="navGrupo('ctrl')" class="hide">📐 Proyectos</button><div class="nav-sub"><button type="button" data-sub="ctrl:ctrl" onclick="navSub('ctrl','ctrl')">📋 Control</button><button type="button" data-sub="ctrl:graf" onclick="navSub('ctrl','graf')">📈 Gráficos</button></div></div>
+      <div class="nav-grp" data-grp="sumin"><button type="button" data-nav="sumin" onclick="navGrupo('sumin')" class="hide">📦 Suministros</button><div class="nav-sub"><button type="button" data-sub="sumin:datos" onclick="navSub('sumin','datos')">✏️ Datos</button><button type="button" data-sub="sumin:graf" onclick="navSub('sumin','graf')">📊 Gráfico</button></div></div>
       <button type="button" data-nav="admin" onclick="go('admin')" id="navAdmin">⚙️ Admin</button>
     </nav>
     <nav class="nav-bar" aria-label="Navegación">
@@ -1370,6 +1375,7 @@ html.restaurando #viewLogin { display: none !important; }
       <button type="button" data-nav="catalogo" onclick="go('catalogo')">👷 Mano de Obra y Equipos</button>
       <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">📑 Metrados</button>
       <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">📐 Proyectos</button>
+      <button type="button" data-nav="sumin" onclick="go('sumin')" class="hide">📦 Suministros</button>
       <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminM">⚙️ Admin</button>
     </nav>
 
@@ -1638,6 +1644,34 @@ html.restaurando #viewLogin { display: none !important; }
           </div>
       </section>
 
+            <!-- SUMINISTROS -->
+      <section id="vSumin" class="hide">
+        <div class="mb-3"><h2 class="font-bold" style="font-size:24px;margin:0">📦 Suministros</h2><p class="muted text-sm">Fechas de cada etapa (ingeniería, fabricación, FAT y llegada a obra) de los suministros de cada obra, y su gráfico de seguimiento.</p></div>
+        <p class="text-xs mb-2" id="suErroRegras" style="color:#b42318">⚠️ No se pudo leer/guardar la colección “suministros”: publique el nuevo archivo firestore.rules en Firebase.</p>
+        <div class="row gap-2 mb-3" style="flex-wrap:wrap">
+          <button type="button" class="btn" data-size="sm" id="suAbaB1" onclick="suAbaSel('datos')">✏️ Datos</button>
+          <button type="button" class="btn" data-size="sm" id="suAbaB2" onclick="suAbaSel('graf')">📊 Gráfico</button>
+        </div>
+        <div id="suAbaDatos">
+          <div class="card"><header><h3>Datos de suministros por obra</h3></header><section>
+            <div class="row gap-2 mb-3" style="flex-wrap:wrap;align-items:center">
+              <select class="input" id="suObra" style="max-width:420px" onchange="suEscolher(this.value)"></select>
+              <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="suAdd()">＋ Agregar suministro</button>
+              <button type="button" class="btn" data-variant="outline" data-size="sm" id="suSalvar" onclick="suSalvar()">💾 Guardado</button>
+            </div>
+            <div id="suLista"></div>
+          </section></div>
+        </div>
+        <div id="suAbaGraf" class="hide">
+          <div class="row gap-2 mb-3" style="flex-wrap:wrap;align-items:center">
+            <select class="input" id="suObraG" style="max-width:420px" onchange="suEscolher(this.value)"></select>
+            <button type="button" class="btn" data-size="sm" onclick="suGrafCopiar()">📋 Copiar como imagen</button>
+            <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="suGrafBaixar()">⬇️ Descargar PNG</button>
+          </div>
+          <div id="suGraf"></div>
+        </div>
+      </section>
+
       <!-- CONTROL DE PROYECTOS -->
       <section id="vCtrl" class="hide">
         <div class="mb-3"><h2 class="font-bold" style="font-size:24px;margin:0">📐 Control de proyectos</h2><p class="muted text-sm">Documentos de ingeniería (planos, memorias, especificaciones) por obra: importe cada semana el CSV del sistema de seguimiento y vea qué cambió y qué está atrasado.</p></div>
@@ -1706,6 +1740,7 @@ html.restaurando #viewLogin { display: none !important; }
     <button type="button" data-nav="catalogo" onclick="go('catalogo')">👷 Mano de Obra y Equipos</button>
     <button type="button" data-nav="metrados" onclick="go('metrados')" class="hide">📑 Metrados</button>
       <button type="button" data-nav="ctrl" onclick="go('ctrl')" class="hide">📐 Proyectos</button>
+    <button type="button" data-nav="sumin" onclick="go('sumin')" class="hide">📦 Suministros</button>
     <button type="button" data-nav="admin" onclick="go('admin')" id="navAdminB">⚙️ Admin</button>
   </nav>
 
@@ -1760,7 +1795,7 @@ window.FIREBASE_CONFIG = {
   var DICT = {
     es: {
       forgot: '',
-      login: 'Ingresar', salir: 'Salir', inicio: 'Inicio', catalogo: 'Mano de Obra y Equipos', admin: 'Admin',
+      login: 'Ingresar', salir: 'Salir', inicio: 'Informes', catalogo: 'Mano de Obra y Equipos', admin: 'Admin',
       semPerm: 'No tiene permiso para ver informes.', semPermNada: 'Sin permisos',
       crear: '＋ Crear informe', vazio: 'Aún no hay informes', mios: 'Míos', todos: 'Todos',
       guardado: 'Informe guardado', copiado: 'Texto copiado', erroLogin: 'Ingrese correo y contraseña.',
@@ -1801,7 +1836,7 @@ window.FIREBASE_CONFIG = {
     },
     pt: {
       forgot: '',
-      login: 'Entrar', salir: 'Sair', inicio: 'Início', catalogo: 'Mão de Obra e Equipamentos', admin: 'Admin',
+      login: 'Entrar', salir: 'Sair', inicio: 'Informes', catalogo: 'Mão de Obra e Equipamentos', admin: 'Admin',
       semPerm: 'Sem permissão para ver relatórios.', semPermNada: 'Sem permissões',
       crear: '＋ Criar relatório', vazio: 'Ainda não há relatórios', mios: 'Meus', todos: 'Todos',
       guardado: 'Relatório salvo', copiado: 'Texto copiado', erroLogin: 'Informe e-mail e senha.',
@@ -1841,7 +1876,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "18.2";
+  var APP_VERSION = "18.5";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1985,10 +2020,10 @@ window.FIREBASE_CONFIG = {
   //   2) sem internet (ou antes de receber os dados do servidor) o app NÃO grava nada;
   //   3) tudo é lido em tempo real do servidor (onSnapshot) e, ao abrir, só se usa o que o servidor confirmou.
   // =====================================================================
-  function vazio() { return { usuarios: [], informes: [], projetos: [], obras: [], metrados: [], ctrl: [], catalogos: { funcoes: [], equipamentos: [] } }; }
-  var COLS = { usuarios: 'usuarios', informes: 'informes', projetos: 'projetos', obras: 'obras', funcoes: 'cat_funcoes', equipamentos: 'cat_equipamentos', metrados: 'metrados', ctrl: 'ctrl_projetos' };
-  var COLS_ESSENC = Object.keys(COLS).filter(function (k) { return k !== 'metrados' && k !== 'ctrl'; });   // 'metrados' é opcional: se as regras ainda não foram publicadas o app segue funcionando
-  var metradosErro = false, ctrlErro = false;
+  function vazio() { return { usuarios: [], informes: [], projetos: [], obras: [], metrados: [], ctrl: [], sumin: [], catalogos: { funcoes: [], equipamentos: [] } }; }
+  var COLS = { usuarios: 'usuarios', informes: 'informes', projetos: 'projetos', obras: 'obras', funcoes: 'cat_funcoes', equipamentos: 'cat_equipamentos', metrados: 'metrados', ctrl: 'ctrl_projetos', sumin: 'suministros' };
+  var COLS_ESSENC = Object.keys(COLS).filter(function (k) { return k !== 'metrados' && k !== 'ctrl' && k !== 'sumin'; });   // 'metrados' é opcional: se as regras ainda não foram publicadas o app segue funcionando
+  var metradosErro = false, ctrlErro = false, suErro = false;
   var db = vazio();
   function getArr(k) { return (k === 'funcoes' || k === 'equipamentos') ? db.catalogos[k] : db[k]; }
   function setArr(k, v) { if (k === 'funcoes' || k === 'equipamentos') db.catalogos[k] = v; else db[k] = v; }
@@ -2089,7 +2124,7 @@ window.FIREBASE_CONFIG = {
   function pararListeners() { unsubs.forEach(function (u) { try { u(); } catch (e) {} }); unsubs = []; }
 
   function iniciarListeners() {
-    pararListeners(); carregado = {}; doCache = {}; assinaturas = {}; erroDb = null; metradosErro = false; ctrlErro = false;
+    pararListeners(); carregado = {}; doCache = {}; assinaturas = {}; erroDb = null; metradosErro = false; ctrlErro = false; suErro = false;
     Object.keys(COLS).forEach(function (k) {
       var un = FS.onSnapshot(FS.collection(fs, COLS[k]), { includeMetadataChanges: true }, function (snap) {
         doCache[k] = !!snap.metadata.fromCache;
@@ -2108,6 +2143,7 @@ window.FIREBASE_CONFIG = {
         }
         agendarRender();
       }, function (e) {
+        if (k === 'sumin') { suErro = true; carregado[k] = true; agendarRender(); return; }
         if (k === 'ctrl') { ctrlErro = true; carregado[k] = true; agendarRender(); return; }
         if (k === 'metrados') { metradosErro = true; carregado[k] = true; agendarRender(); return; }
         erroDb = e; atualizarBadge();
@@ -2303,16 +2339,16 @@ window.FIREBASE_CONFIG = {
       sessao.papel = papel; sessao.nome = u.nome; sessao.permissoes = perms;
       document.getElementById('userName').textContent = sessao.nome + ' · ' + sessao.papel;
       aplicarPermissoes();
-      if ((visivel('vAdmin') && papel !== 'admin') || (visivel('vCatalogo') && !temPerm('gerir_catalogo')) || (visivel('vMetrados') && !temPerm('gerir_metrados')) || (visivel('vCtrl') && !temPerm('controle_projetos')) || (visivel('vDash') && !temPerm('ver_dashboard'))) go('inicio');
+      if ((visivel('vAdmin') && papel !== 'admin') || (visivel('vCatalogo') && !temPerm('gerir_catalogo')) || (visivel('vMetrados') && !temPerm('gerir_metrados')) || (visivel('vCtrl') && !temPerm('controle_projetos')) || (visivel('vSumin') && !temPerm('suministros')) || (visivel('vDash') && !temPerm('ver_dashboard'))) go('inicio');
     }
   }
 
-  var PERM_KEYS = ['ver_informes', 'criar_informes', 'editar_informes', 'ver_dashboard', 'gerir_metrados', 'personalizar_dashboard', 'gerir_catalogo', 'gerir_obras', 'gerir_usuarios', 'controle_projetos'];
+  var PERM_KEYS = ['ver_informes', 'criar_informes', 'editar_informes', 'ver_dashboard', 'gerir_metrados', 'personalizar_dashboard', 'gerir_catalogo', 'gerir_obras', 'gerir_usuarios', 'controle_projetos', 'suministros'];
   var PERM_MARCA = 'v15';                        // marca "permissões já revisadas na v15" (guardada junto; não aparece na tela)
   var PERM_LABELS = {
     ver_informes: 'Ver informes', criar_informes: 'Crear informes', editar_informes: 'Editar informes',
     ver_dashboard: 'Ver Dashboard (y exportar imagen)', gerir_metrados: 'Gestionar metrados contratados', personalizar_dashboard: 'Personalizar el Dashboard',
-    gerir_catalogo: 'Gestionar mano de obra y equipos', gerir_obras: 'Gestionar obras y proyectos', gerir_usuarios: 'Gestionar usuarios', controle_projetos: 'Acceso a Control de proyectos (ver e importar CSV)'
+    gerir_catalogo: 'Gestionar mano de obra y equipos', gerir_obras: 'Gestionar obras y proyectos', gerir_usuarios: 'Gestionar usuarios', controle_projetos: 'Acceso a Control de proyectos (ver e importar CSV)', suministros: 'Acceso a Suministros (ver y editar)'
   };
   var PERM_PADRAO = {
     admin: PERM_KEYS.slice(),
@@ -2367,6 +2403,10 @@ window.FIREBASE_CONFIG = {
     document.getElementById('secUsuarios').classList.toggle('hide', !(isAdmin && temPerm('gerir_usuarios')));
     document.querySelectorAll('[data-nav="metrados"]').forEach(function (b) { b.classList.toggle('hide', !temPerm('gerir_metrados')); });
     document.querySelectorAll('[data-nav="ctrl"]').forEach(function (b) { b.classList.toggle('hide', !temPerm('controle_projetos')); });
+    document.querySelectorAll('[data-nav="sumin"]').forEach(function (b) { b.classList.toggle('hide', !temPerm('suministros')); });
+    (function () { var vis = false; document.querySelectorAll('.side-nav [data-sub^="inf:"]').forEach(function (b) { if (!b.classList.contains('hide')) vis = true; });
+      document.querySelectorAll('[data-nav="inf"]').forEach(function (b) { b.classList.toggle('hide', !vis); }); })();
+    document.querySelectorAll('.nav-grp').forEach(function (g) { g.classList.toggle('hide', g.querySelector('[data-nav]').classList.contains('hide')); });
     document.getElementById('secMetrados').classList.toggle('hide', !temPerm('gerir_metrados'));
     document.getElementById('secProjetos').classList.toggle('hide', !temPerm('gerir_obras'));
     document.getElementById('secObras').classList.toggle('hide', !temPerm('gerir_obras'));
@@ -2410,22 +2450,27 @@ window.FIREBASE_CONFIG = {
     document.getElementById('navAdmin').textContent = '⚙️ ' + t('admin');
     document.getElementById('navAdminM').textContent = '⚙️ ' + t('admin');
     document.getElementById('navAdminB').textContent = '⚙️ ' + t('admin');
-    document.querySelectorAll('[data-nav="inicio"]').forEach(function (b) { b.textContent = '🏠 ' + t('inicio'); });
+    document.querySelectorAll('[data-nav="inicio"]').forEach(function (b) { b.textContent = '📝 ' + t('inicio'); });
+    document.querySelectorAll('[data-nav="inf"]').forEach(function (b) { b.textContent = '📝 Informes'; });
     document.querySelectorAll('[data-nav="catalogo"]').forEach(function (b) { b.textContent = '👷 ' + t('catalogo'); });
     var ct = document.getElementById('catTitulo'); if (ct) ct.textContent = t('catalogo');
     document.querySelectorAll('[data-nav="dashboard"]').forEach(function (b) { b.textContent = '📊 Dashboard'; });
     document.querySelectorAll('[data-nav="metrados"]').forEach(function (b) { b.textContent = '📑 Metrados'; });
     document.querySelectorAll('[data-nav="ctrl"]').forEach(function (b) { b.textContent = '📐 ' + LL('Proyectos', 'Projetos'); });
+    document.querySelectorAll('[data-nav="sumin"]').forEach(function (b) { b.textContent = '📦 ' + LL('Suministros', 'Suprimentos'); });
+    var subT = { 'inf:inicio': '📋 ' + LL('Listado', 'Listagem'), 'inf:dashboard': '📊 Dashboard', 'inf:catalogo': '👷 ' + t('catalogo'), 'inf:metrados': '📑 Metrados', 'ctrl:ctrl': '📋 ' + LL('Control', 'Controle'), 'ctrl:graf': '📈 ' + LL('Gráficos', 'Gráficos'), 'sumin:datos': '✏️ ' + LL('Datos', 'Dados'), 'sumin:graf': '📊 ' + LL('Gráfico', 'Gráfico') };
+    document.querySelectorAll('[data-sub]').forEach(function (b) { b.textContent = subT[b.getAttribute('data-sub')]; });
     document.getElementById('vazioInformes').textContent = t('vazio');
   }
 
   // ---------- Navegação ----------
   window.go = function (v) {
-    if ((v === 'metrados' && !temPerm('gerir_metrados')) || (v === 'ctrl' && !temPerm('controle_projetos')) || (v === 'dashboard' && !temPerm('ver_dashboard')) || (v === 'catalogo' && !temPerm('gerir_catalogo')) || (v === 'admin' && !(sessao && sessao.papel === 'admin'))) v = 'inicio';
-    ['vInicio', 'vCatalogo', 'vAdmin', 'vNovo', 'vDetalhe', 'vDash', 'vMetrados', 'vCtrl'].forEach(function (id) {
+    if ((v === 'metrados' && !temPerm('gerir_metrados')) || (v === 'ctrl' && !temPerm('controle_projetos')) || (v === 'sumin' && !temPerm('suministros')) || (v === 'dashboard' && !temPerm('ver_dashboard')) || (v === 'catalogo' && !temPerm('gerir_catalogo')) || (v === 'admin' && !(sessao && sessao.papel === 'admin'))) v = 'inicio';
+    ['vInicio', 'vCatalogo', 'vAdmin', 'vNovo', 'vDetalhe', 'vDash', 'vMetrados', 'vCtrl', 'vSumin'].forEach(function (id) {
       document.getElementById(id).classList.add('hide');
     });
-    var map = { inicio: 'vInicio', catalogo: 'vCatalogo', admin: 'vAdmin', novo: 'vNovo', detalhe: 'vDetalhe', dashboard: 'vDash', metrados: 'vMetrados', ctrl: 'vCtrl' };
+    var map = { inicio: 'vInicio', catalogo: 'vCatalogo', admin: 'vAdmin', novo: 'vNovo', detalhe: 'vDetalhe', dashboard: 'vDash', metrados: 'vMetrados', ctrl: 'vCtrl', sumin: 'vSumin' };
+    navAtual = v;
     document.getElementById(map[v]).classList.remove('hide');
     document.querySelectorAll('[data-nav]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-nav') === v);
@@ -2437,6 +2482,8 @@ window.FIREBASE_CONFIG = {
     if (v === 'dashboard') renderDash();
     if (v === 'metrados') renderMetrados();
     if (v === 'ctrl') renderCtrl();
+    if (v === 'sumin') renderSumin();
+    navSubAtualizar();
     verificarVersao(false);
   };
 
@@ -3640,6 +3687,157 @@ window.FIREBASE_CONFIG = {
     el.innerHTML = '<div class="row gap-2 mb-3" style="flex-wrap:wrap;align-items:center"><select class="input" style="max-width:380px" onchange="ctrlEscolher(this.value)">' + opts + '</select><button type="button" class="btn" data-size="sm" onclick="ctrlGrafCopiar()">📋 ' + LL('Copiar como imagen', 'Copiar como imagem') + '</button><button type="button" class="btn" data-variant="outline" data-size="sm" onclick="ctrlGrafBaixar()">⬇️ ' + LL('Descargar PNG', 'Baixar PNG') + '</button></div><div id="ctrlGrafCanvas">' + corpoGraf + '</div>';
   }
   var ctrlGrafHTML = '';
+  // =====================================================================
+  //  SUMINISTROS: datos por obra (suministro, fabricante, fechas de cada etapa) + gráfico de flechas
+  // =====================================================================
+  var suAba = 'datos', suSel = '', su = { obraId: '', filas: [], rev: undefined, dirty: false }, suGrafHTML = '';
+  var SU_ETAPAS = [['ing', 'Ingeniería', 'Engenharia', '#176b87'], ['fab', 'Fabricación', 'Fabricação', '#12887a'], ['fat', 'FAT', 'FAT', '#1a9c62'], ['lleg', 'Llegada Obra', 'Chegada à Obra', '#4db83d']];
+  function suDe(obraId) { return (db.sumin || []).filter(function (x) { return x.id === obraId; })[0] || null; }
+  function suNova() { var f = { nombre: '', fabr: '' }; SU_ETAPAS.forEach(function (e) { f[e[0]] = { ini: '', fin: '' }; }); return f; }
+  function suCurto(iso) { return /^\d{4}-\d{2}-\d{2}/.test(iso || '') ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(2, 4) : ''; }
+  function suLinhasTxt(txt, max) { var w = String(txt || '').split(/\s+/), l = [], cur = ''; w.forEach(function (p) { if ((cur + ' ' + p).trim().length > max && cur) { l.push(cur); cur = p; } else cur = (cur + ' ' + p).trim(); }); if (cur) l.push(cur); return l.slice(0, 3); }
+  function suSVG(filas, hoje) {
+    var W = 1700, x0 = 20, labW = 340, cx0 = 372, step = 260, cw = 256, n = 22, hh = 58, y0 = 24, py = 98, pitch = 80, rh = 64, H = py + filas.length * pitch + 44;
+    var poly = function (x, y, w, h, fill, extra) { return '<polygon points="' + x + ',' + y + ' ' + (x + w - n) + ',' + y + ' ' + (x + w) + ',' + (y + h / 2) + ' ' + (x + w - n) + ',' + (y + h) + ' ' + x + ',' + (y + h) + ' ' + (x + n) + ',' + (y + h / 2) + '" fill="' + fill + '" stroke="#ffffff" stroke-width="1.5" ' + (extra || '') + '/>'; };
+    var tx = function (x, y, t, sz, cor, bold, anc) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anc || 'middle') + '" font-size="' + sz + '" font-weight="' + (bold ? 700 : 400) + '" fill="' + cor + '">' + esc(t) + '</text>'; };
+    var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block"><rect width="' + W + '" height="' + H + '" fill="#ffffff"/>';
+    h += '<rect x="' + x0 + '" y="' + y0 + '" width="' + labW + '" height="' + hh + '" fill="#002060"/>' + tx(x0 + 14, y0 + 36, LL('Suministro', 'Suprimento'), 22, '#fff', 1, 'start');
+    var cols = [[LL('Fabricante', 'Fabricante'), '#1f3864']].concat(SU_ETAPAS.map(function (e) { return [LL(e[1], e[2]), e[3]]; }));
+    cols.forEach(function (c, i) { var x = cx0 + i * step; h += poly(x, y0, cw, hh, c[1]) + tx(x + cw / 2 + 6, y0 + 36, c[0], 21, '#fff', 1); });
+    filas.forEach(function (f, r) {
+      var y = py + r * pitch, cy = y + rh / 2;
+      h += '<rect x="' + x0 + '" y="' + y + '" width="' + labW + '" height="' + rh + '" fill="#f1f3f8" stroke="#dfe3ec"/>';
+      var big = String(f.nombre || '').length > 60, ls = suLinhasTxt(f.nombre, big ? 40 : 30), sz = big ? 15 : 18, lh = big ? 17 : 20, base = cy - (ls.length - 1) * lh / 2 + sz / 3;
+      ls.forEach(function (t, i) { h += tx(x0 + 12, base + i * lh, t, sz, '#002060', 1, 'start'); });
+      h += poly(cx0, y, cw, rh, '#1f3864') + tx(cx0 + cw / 2 + 6, cy + 7, f.fabr || '—', 19, '#fff', 1);
+      SU_ETAPAS.forEach(function (e, i) {
+        var x = cx0 + (i + 1) * step, d = f[e[0]] || {}, ini = d.ini || '', fin = d.fin || '', ini0 = ini && ini <= hoje, fin0 = fin && fin <= hoje;
+        if (!ini && !fin) { h += poly(x, y, cw, rh, '#d9dde4') + tx(x + cw / 2 + 6, cy + 6, '—', 18, '#eef0f4', 1); return; }
+        var fill = ini0 ? e[3] : '#d9dde4', c1 = ini0 ? '#ffffff' : '#eef0f4', c2 = ini0 ? (fin0 ? '#ffffff' : '#0b2a3a') : '#eef0f4';
+        h += poly(x, y, cw, rh, fill) + tx(x + cw / 2 + 6, cy - 4, LL('Inicio: ', 'Início: ') + (suCurto(ini) || '—'), 16, c1, 1) + tx(x + cw / 2 + 6, cy + 17, LL('Fin: ', 'Fim: ') + (suCurto(fin) || '—'), 16, c2, 1);
+      });
+    });
+    var ly = H - 14;
+    h += tx(x0, ly, '■', 16, '#176b87', 1, 'start') + tx(x0 + 20, ly, LL('Etapa iniciada (fin en oscuro = en curso, en blanco = concluida)', 'Etapa iniciada (fim em escuro = em andamento, em branco = concluída)'), 14, '#475569', 0, 'start') + tx(x0 + 640, ly, '■', 16, '#c9ced8', 1, 'start') + tx(x0 + 660, ly, LL('Etapa por iniciar', 'Etapa a iniciar'), 14, '#475569', 0, 'start');
+    return h + '</svg>';
+  }
+  function renderSumin() {
+    if (!temPerm('suministros')) return;
+    document.getElementById('suErroRegras').classList.toggle('hide', !suErro);
+    var obras = ctrlObras(), sel = document.getElementById('suObra'), sel2 = document.getElementById('suObraG');
+    if (!suSel || !obras.some(function (o) { return o.id === suSel; })) { var cm = obras.filter(function (o) { return suDe(o.id); })[0]; suSel = (cm || obras[0] || {}).id || ''; }
+    var sig = obras.map(function (o) { return o.id + mtRotulo(o) + (suDe(o.id) ? 1 : 0); }).join('|');
+    if (sel.getAttribute('data-sig') !== sig) {
+      var html = obras.map(function (o) { return '<option value="' + o.id + '">' + esc(mtRotulo(o)) + (suDe(o.id) ? ' ✔' : '') + '</option>'; }).join('') || '<option value="">—</option>';
+      sel.innerHTML = html; sel2.innerHTML = html; sel.setAttribute('data-sig', sig);
+    }
+    sel.value = suSel; sel2.value = suSel;
+    document.getElementById('suAbaB1').setAttribute('data-variant', suAba === 'datos' ? 'default' : 'outline');
+    document.getElementById('suAbaB2').setAttribute('data-variant', suAba === 'graf' ? 'default' : 'outline');
+    document.getElementById('suAbaB1').textContent = '✏️ ' + LL('Datos', 'Dados'); document.getElementById('suAbaB2').textContent = '📊 ' + LL('Gráfico', 'Gráfico');
+    document.getElementById('suAbaDatos').classList.toggle('hide', suAba !== 'datos');
+    document.getElementById('suAbaGraf').classList.toggle('hide', suAba !== 'graf');
+    var doc = suDe(suSel);
+    if (su.obraId !== suSel || (!su.dirty && doc && (Number(doc.rev) || 0) !== su.rev) || (!su.dirty && !doc && su.rev !== undefined)) {
+      su.obraId = suSel; su.filas = doc ? clone(doc.filas || []) : []; su.rev = doc ? (Number(doc.rev) || 0) : undefined; su.dirty = false;
+    }
+    navSubAtualizar();
+    if (suAba === 'graf') { renderSuGraf(doc); return; }
+    suRenderDatos();
+  }
+  function suRenderDatos() {
+    var h = su.filas.map(function (f, i) {
+      var et = SU_ETAPAS.map(function (e) {
+        var d = f[e[0]] || {};
+        return '<div style="border:1px solid #e3eaf7;border-radius:10px;padding:8px;border-top:4px solid ' + e[3] + '"><div class="text-xs font-semibold mb-1">' + LL(e[1], e[2]) + '</div><label class="text-xs muted">' + LL('Inicio', 'Início') + '</label><input type="date" class="input" value="' + esc(d.ini || '') + '" onchange="suSet(' + i + ',\'' + e[0] + '.ini\',this.value)"><label class="text-xs muted">' + LL('Fin', 'Fim') + '</label><input type="date" class="input" value="' + esc(d.fin || '') + '" onchange="suSet(' + i + ',\'' + e[0] + '.fin\',this.value)"></div>';
+      }).join('');
+      return '<div style="border:1px solid #dbe3f2;border-radius:14px;padding:12px;margin-bottom:12px;background:#fff"><div class="row gap-2 mb-2" style="flex-wrap:wrap;align-items:center"><b style="width:26px">' + (i + 1) + '</b><input class="input" style="flex:2;min-width:220px" placeholder="' + LL('Suministro (ej.: Transformadores de Poder)', 'Suprimento (ex.: Transformadores de Potência)') + '" value="' + esc(f.nombre) + '" oninput="suSet(' + i + ',\'nombre\',this.value)"><input class="input" style="flex:1;min-width:150px" placeholder="' + LL('Fabricante', 'Fabricante') + '" value="' + esc(f.fabr) + '" oninput="suSet(' + i + ',\'fabr\',this.value)">' +
+        '<button type="button" class="btn" data-variant="outline" data-size="sm" onclick="suMover(' + i + ',-1)">▲</button><button type="button" class="btn" data-variant="outline" data-size="sm" onclick="suMover(' + i + ',1)">▼</button><button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="suDel(' + i + ')">✕</button></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">' + et + '</div></div>';
+    }).join('');
+    document.getElementById('suLista').innerHTML = h || '<p class="muted text-sm">' + LL('Aún no hay suministros en esta obra. Pulse “Agregar suministro”.', 'Ainda não há suprimentos nesta obra. Toque em “Adicionar suprimento”.') + '</p>';
+    suMarcar();
+  }
+  function suMarcar() { var b = document.getElementById('suSalvar'); if (b) { b.setAttribute('data-variant', su.dirty ? 'default' : 'outline'); b.textContent = '💾 ' + (su.dirty ? LL('Guardar cambios', 'Salvar alterações') : LL('Guardado', 'Salvo')); } }
+  window.suEscolher = function (id) { if (su.dirty && su.obraId !== id && !confirm(LL('Hay cambios sin guardar en esta obra. ¿Descartarlos?', 'Há alterações não salvas nesta obra. Descartar?'))) { renderSumin(); return; } if (su.obraId !== id) su.dirty = false; suSel = id; renderSumin(); };
+  window.suAbaSel = function (a) { suAba = a; renderSumin(); };
+  window.suSet = function (i, campo, v) {
+    var f = su.filas[i]; if (!f) return; var p = campo.split('.');
+    if (p.length === 2) { f[p[0]] = f[p[0]] || { ini: '', fin: '' }; f[p[0]][p[1]] = v; } else f[campo] = v;
+    su.dirty = true; suMarcar();
+  };
+  window.suAdd = function () { su.filas.push(suNova()); su.dirty = true; suRenderDatos(); var i = document.querySelectorAll('#suLista input[placeholder]'); if (i.length) i[i.length - 2].focus(); };
+  window.suDel = function (i) { if (!confirm(LL('¿Eliminar este suministro?', 'Excluir este suprimento?'))) return; su.filas.splice(i, 1); su.dirty = true; suRenderDatos(); };
+  window.suMover = function (i, d) { var j = i + d; if (j < 0 || j >= su.filas.length) return; var t = su.filas[i]; su.filas[i] = su.filas[j]; su.filas[j] = t; su.dirty = true; suRenderDatos(); };
+  window.suSalvar = async function () {
+    if (!su.obraId) return;
+    var vazias = su.filas.filter(function (f) { return !String(f.nombre || '').trim(); }).length;
+    if (vazias) { window.skipUI.toast(LL('Hay ' + vazias + ' suministro(s) sin nombre. Complételos o elimínelos.', 'Há ' + vazias + ' suprimento(s) sem nome. Preencha ou exclua.'), { type: 'error', duration: 6000 }); return; }
+    var mal = su.filas.filter(function (f) { return SU_ETAPAS.some(function (e) { var d = f[e[0]] || {}; return d.ini && d.fin && d.fin < d.ini; }); });
+    if (mal.length && !confirm(LL('Hay etapas con fecha de fin anterior al inicio (' + mal[0].nombre + '). ¿Guardar igual?', 'Há etapas com fim anterior ao início (' + mal[0].nombre + '). Salvar mesmo assim?'))) return;
+    var o = db.obras.filter(function (x) { return x.id === su.obraId; })[0] || {}, ex = suDe(su.obraId);
+    var doc = { id: su.obraId, obraId: su.obraId, obraNome: o.nome || '', projetoId: o.projetoId || '', projetoNome: o.projetoNome || projNome(o.projetoId), filas: clone(su.filas) };
+    var r = await gravar('sumin', doc, ex ? (Number(ex.rev) || 0) : undefined);
+    if (r) { su.dirty = false; su.rev = r.rev; renderSumin(); window.skipUI.toast(LL('Suministros guardados.', 'Suprimentos salvos.'), { type: 'success' }); }
+  };
+  function renderSuGraf(doc) {
+    var el = document.getElementById('suGraf'), hoje = hojeISO(), ob = db.obras.filter(function (o) { return o.id === suSel; })[0] || {};
+    var filas = (doc ? doc.filas : []).filter(function (f) { return String(f.nombre || '').trim(); });
+    if (!filas.length) { el.innerHTML = '<p class="muted text-sm">' + LL('Esta obra aún no tiene suministros. Agréguelos en la pestaña “Datos”.', 'Esta obra ainda não tem suprimentos. Adicione na aba “Dados”.') + '</p>'; suGrafHTML = ''; return; }
+    suGrafHTML = '<div style="background:#fff;padding:14px 16px;border-radius:12px"><div style="font-size:12px;color:#64748b">' + LL('Cronograma de suministros', 'Cronograma de suprimentos') + '</div><div style="font-size:22px;font-weight:800;color:#002060;margin-bottom:8px">' + esc(mtRotulo(ob)) + '</div>' + suSVG(filas, hoje) + '<div style="font-size:11px;color:#64748b;margin-top:4px">' + LL('Situación al ', 'Situação em ') + fmtData(hoje) + '</div></div>';
+    el.innerHTML = '<div id="suGrafCanvas">' + suGrafHTML + '</div>';
+  }
+  async function htmlBlob(html, largura) {
+    var h2c = await carregarH2C(), box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + largura + 'px;padding:16px;background:#f4f7fc;font-family:inherit';
+    box.innerHTML = html; document.body.appendChild(box);
+    var esperas = [];
+    Array.prototype.forEach.call(box.querySelectorAll('svg'), function (sv) {
+      var r = sv.getBoundingClientRect(), w = Math.round(r.width), hh = Math.round(r.height);
+      sv.setAttribute('width', w); sv.setAttribute('height', hh); sv.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); sv.style.cssText = 'font-family:Arial,Helvetica,sans-serif';
+      var im = new Image(); im.width = w; im.height = hh; im.style.cssText = 'display:block;margin:0 auto;width:' + w + 'px;height:' + hh + 'px';
+      esperas.push(new Promise(function (ok) { im.onload = im.onerror = ok; }));
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(sv));
+      sv.parentNode.replaceChild(im, sv);
+    });
+    await Promise.all(esperas);
+    try { var cv = await h2c(box, { scale: 2, backgroundColor: '#f4f7fc', logging: false }); return await new Promise(function (r) { cv.toBlob(r, 'image/png'); }); }
+    finally { document.body.removeChild(box); }
+  }
+  window.suGrafBaixar = async function () {
+    if (!suGrafHTML) return;
+    try { var b = await htmlBlob(suGrafHTML, 1400), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'Suministros_' + hojeISO() + '.png'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+    catch (e) { window.skipUI.toast(LL('No se pudo generar la imagen (se necesita internet).', 'Não foi possível gerar a imagem (precisa de internet).'), { type: 'error', duration: 6000 }); }
+  };
+  window.suGrafCopiar = async function () {
+    if (!suGrafHTML) return; var T = window.skipUI.toast;
+    if (!(navigator.clipboard && window.ClipboardItem)) { T(LL('Este navegador no permite copiar imágenes. Se descargará el archivo.', 'Este navegador não permite copiar imagens. O arquivo será baixado.'), { duration: 5000 }); return window.suGrafBaixar(); }
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': htmlBlob(suGrafHTML, 1400) })]); T(LL('Imagen copiada.', 'Imagem copiada.'), { type: 'success', duration: 4000 }); }
+    catch (e) { T(LL('No se pudo copiar; se descargó la imagen.', 'Não foi possível copiar; a imagem foi baixada.'), { type: 'error', duration: 6000 }); window.suGrafBaixar(); }
+  };
+  // ---------- menu lateral com subpáginas que abrem/fecham ----------
+  var navAtual = 'inicio', INF_VIEWS = ['inicio', 'dashboard', 'catalogo', 'metrados'];
+  function navSubAtualizar() {
+    document.querySelectorAll('.nav-grp').forEach(function (g) {
+      var k = g.getAttribute('data-grp'), aba = k === 'ctrl' ? ctrlAba : suAba, ativa = k === 'inf' ? INF_VIEWS.indexOf(navAtual) >= 0 : navAtual === k;
+      if (ativa) g.classList.add('open');
+      g.querySelectorAll('[data-sub]').forEach(function (b) { var p = b.getAttribute('data-sub').split(':'); b.classList.toggle('active', ativa && p[1] === (k === 'inf' ? navAtual : aba)); });
+    });
+  }
+  window.navGrupo = function (k) {
+    var g = document.querySelector('.side-nav .nav-grp[data-grp="' + k + '"]');
+    if (k === 'inf') {
+      if (INF_VIEWS.indexOf(navAtual) >= 0) { g.classList.toggle('open'); return; }
+      g.classList.add('open');
+      var pb = g.querySelector('[data-sub]:not(.hide)'); if (pb) go(pb.getAttribute('data-sub').split(':')[1]);
+      return;
+    }
+    if (g && navAtual === k) { g.classList.toggle('open'); return; }
+    if (g) g.classList.add('open');
+    go(k);
+  };
+  window.navSub = function (k, aba) { if (k === 'ctrl') ctrlAba = aba; else suAba = aba; go(k); };
+
   async function ctrlGrafBlob() {
     var h2c = await carregarH2C(), box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:-20000px;top:0;width:1100px;padding:16px;background:#f4f7fc;font-family:inherit';
@@ -3685,6 +3883,7 @@ window.FIREBASE_CONFIG = {
     document.getElementById('ctrlAbaB1').textContent = '📋 ' + LL('Control', 'Controle'); document.getElementById('ctrlAbaB2').textContent = '📈 ' + LL('Gráficos', 'Gráficos');
     document.getElementById('ctrlAbaCtrl').classList.toggle('hide', ctrlAba !== 'ctrl');
     document.getElementById('ctrlGraf').classList.toggle('hide', ctrlAba !== 'graf');
+    navSubAtualizar();
     if (ctrlAba === 'graf') { renderCtrlGraf(); return; }
     // ---- resumo por obra
     var com = obras.filter(function (o) { return ctrlDe(o.id); });
@@ -5252,6 +5451,7 @@ window.FIREBASE_CONFIG = {
     if (visivel('vDash')) renderDash();
     if (visivel('vMetrados')) renderMetrados();
     if (visivel('vCtrl')) renderCtrl();
+    if (visivel('vSumin')) renderSumin();
     aplicarGuia(); atualizarFab();
   }
 
