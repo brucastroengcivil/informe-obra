@@ -1834,7 +1834,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "16.0";
+  var APP_VERSION = "16.1";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -3337,7 +3337,7 @@ window.FIREBASE_CONFIG = {
   // =====================================================================
   //  CONTROL DE PROYECTOS (documentos de ingeniería): importa o CSV do sistema de acompanhamento, compara com a importação anterior e mostra status/atrasos por obra
   // =====================================================================
-  var ctrlSel = '', ctrlF = { q: '', est: '', atr: false, mud: false };
+  var ctrlSel = '', ctrlF = { q: '', est: '', atr: false, mud: false, g: '' };
   var CTRL_TIPOS = { DS: 'Plano', MC: 'Memoria de cálculo', FT: 'Especificación técnica', TB: 'Tabla', IF: 'Informe', PA: 'Lista de cantidades', LI: 'Lista de materiales', MD: 'Memoria descriptiva', GU: 'Guía', MO: 'Manual' };
   function csvParse(txt, sep) {
     var rows = [], row = [], cur = '', q = false, i, c;
@@ -3358,6 +3358,12 @@ window.FIREBASE_CONFIG = {
     return m ? { cod: m[1], rev: m[2] || '' } : { cod: s.replace(/\.\w{2,5}$/, ''), rev: '' };
   }
   function ctrlDia(a, b) { return Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5); }   // a - b em dias
+  function ctrlRevCmp(a, b) {                    // >0 se a é a versão mais recente: a que não está Obsolete; entre iguais, a de atividade mais recente
+    var oa = a.ek === 'obsolete' ? 0 : 1, ob = b.ek === 'obsolete' ? 0 : 1;
+    if (oa !== ob) return oa - ob;
+    if ((a.mx || '') !== (b.mx || '')) return (a.mx || '') < (b.mx || '') ? -1 : 1;
+    return 0;
+  }
   function ctrlLer(txt) {
     var l0 = txt.split('\n')[0] || '', sep = (l0.split(';').length >= l0.split('\t').length && l0.split(';').length >= l0.split(',').length) ? ';' : (l0.split('\t').length >= l0.split(',').length ? '\t' : ',');
     var rows = csvParse(txt, sep), hi = -1, r, c;
@@ -3377,12 +3383,14 @@ window.FIREBASE_CONFIG = {
       var de = DE[ek] != null ? dt(DE[ek]) : '';
       if (!de && /revision|para revision/.test(ek)) de = dt(C.dist);
       if (!de && ek !== 'previsto') { var mx = ''; for (c = Math.max(C.dist, 0); c < rw.length; c++) { var v = dataTxt(rw[c]); if (v > mx) mx = v; } de = mx; }
-      var row = { n: Number(rw[C.n]) || r, k: b.cod, t: tit, d: (rw[C.d] || '').trim(), r: b.rev, e: est, ek: ek, pe: dt(C.pe) || dt(C.pv), pa: dt(C.pa), pi: dt(C.pi), de: de, dv: dt(C.dist) };
+      var mx0 = ''; for (c = 0; c < rw.length; c++) { if (c === C.n || c === C.pv || c === C.pe || c === C.pa) continue; var v0 = dataTxt(rw[c]); if (v0 > mx0) mx0 = v0; }
+      var row = { n: Number(rw[C.n]) || r, k: b.cod, t: tit, d: (rw[C.d] || '').trim(), r: b.rev, e: est, ek: ek, pe: dt(C.pe) || dt(C.pv), pa: dt(C.pa), pi: dt(C.pi), de: de, dv: dt(C.dist), mx: mx0 };
       if (!grupos[b.cod]) { grupos[b.cod] = []; ordem.push(b.cod); }
       grupos[b.cod].push(row);
     }
     var docs = ordem.map(function (k) {
-      var g = grupos[k], at = g.filter(function (x) { return x.ek !== 'obsolete'; }), cur = (at.length ? at[at.length - 1] : g[g.length - 1]);
+      var g = grupos[k], cur = g[0];
+      g.forEach(function (x) { if (ctrlRevCmp(x, cur) >= 0) cur = x; });
       return { k: k, t: cur.t, d: cur.d, r: cur.r, e: cur.e, ek: cur.ek, pe: cur.pe, pa: cur.pa, pi: cur.pi, de: cur.de, dv: cur.dv, nr: g.length };
     });
     return { docs: docs, linhas: linhas };
@@ -3465,9 +3473,9 @@ window.FIREBASE_CONFIG = {
     if (!x) { det.innerHTML = '<p class="muted text-sm">' + LL('Esta obra todavía no tiene datos. Pulse “Importar CSV” y elija el archivo descargado del sistema de seguimiento.', 'Esta obra ainda não tem dados. Toque em “Importar CSV” e escolha o arquivo baixado do sistema de acompanhamento.') + '</p>'; return; }
     var docs = x.atual.docs, s = ctrlStats(docs, hoje), h0 = (x.historico || [])[0], mudMap = {};
     if (h0 && !h0.primeira) (h0.mud || []).forEach(function (m) { mudMap[m.k] = m; });
-    var kp = function (v, l, cor) { return '<div style="flex:1;min-width:110px;background:#f6f9ff;border:1px solid #e3eaf7;border-radius:12px;padding:10px 12px"><div style="font-size:26px;font-weight:800;color:' + (cor || '#0a2a66') + '">' + v + '</div><div class="text-xs muted">' + l + '</div></div>'; };
+    var kp = function (v, l, cor, g) { var at = ctrlF.g === g; return '<div ' + (g ? 'onclick="ctrlGrupo(\'' + g + '\')" title="' + LL('Clic para filtrar', 'Clique para filtrar') + '" ' : '') + 'style="' + (g ? 'cursor:pointer;' : '') + (at ? 'outline:3px solid #004a99;' : '') + 'flex:1;min-width:110px;background:#f6f9ff;border:1px solid #e3eaf7;border-radius:12px;padding:10px 12px"><div style="font-size:26px;font-weight:800;color:' + (cor || '#0a2a66') + '">' + v + '</div><div class="text-xs muted">' + l + '</div></div>'; };
     var h = '<p class="text-xs muted mb-2">' + LL('Datos de ', 'Dados de ') + '<b>' + fmtData((x.atual.em || '').slice(0, 10)) + '</b> · ' + esc(x.atual.arq || '') + ' · ' + LL('importado por ', 'importado por ') + esc(x.atual.por || '') + ' · ' + LL('atrasos calculados a hoy ', 'atrasos calculados até hoje ') + fmtData(hoje) + '</p>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kp(s.n, LL('Documentos', 'Documentos')) + kp(s.aprov + ' <span style="font-size:14px">(' + s.pct + '%)</span>', LL('Aprobados', 'Aprovados'), '#166534') + kp(s.rev, LL('En revisión', 'Em revisão'), '#1e40af') + kp(s.coment, LL('Con comentarios / reprobados', 'Com comentários / reprovados'), '#92400e') + kp(s.prev, LL('Previstos (sin emitir)', 'Previstos (sem emitir)')) + kp(s.atrasados.length, LL('Atrasados', 'Atrasados'), s.atrasados.length ? '#b42318' : '#166534') + kp(s.prox, LL('Vencen en 7 días', 'Vencem em 7 dias'), '#92400e') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kp(s.n, LL('Documentos', 'Documentos'), '', 'todos') + kp(s.aprov + ' <span style="font-size:14px">(' + s.pct + '%)</span>', LL('Aprobados', 'Aprovados'), '#166534', 'aprov') + kp(s.rev, LL('En revisión', 'Em revisão'), '#1e40af', 'rev') + kp(s.coment, LL('Con comentarios / reprobados', 'Com comentários / reprovados'), '#92400e', 'coment') + kp(s.prev, LL('Previstos (sin emitir)', 'Previstos (sem emitir)'), '', 'prev') + kp(s.atrasados.length, LL('Atrasados', 'Atrasados'), s.atrasados.length ? '#b42318' : '#166534', 'atr') + kp(s.prox, LL('Vencen en 7 días', 'Vencem em 7 dias'), '#92400e', 'prox') + '</div>' +
       '<div style="height:10px;background:#e5e9f1;border-radius:6px;overflow:hidden;margin-bottom:12px"><div style="width:' + s.pct + '%;height:100%;background:#22b04b"></div></div>';
     // mudanças
     if (h0 && !h0.primeira) {
@@ -3486,10 +3494,12 @@ window.FIREBASE_CONFIG = {
     var ordem = { coment: 1, rev: 2, prev: 3, aprov: 4, cancel: 5, obs: 6 };
     var q = norm(ctrlF.q), lista = docs.map(function (d) { return { d: d, c: ctrlClasse(d, hoje) }; }).filter(function (o) {
       if (q && norm(o.d.k + ' ' + o.d.d + ' ' + o.d.t).indexOf(q) === -1) return false;
-      if (ctrlF.est && o.d.ek !== ctrlF.est) return false; if (ctrlF.atr && !(o.c.atr > 0)) return false; if (ctrlF.mud && !mudMap[o.d.k]) return false; return true;
+      if (ctrlF.est && o.d.ek !== ctrlF.est) return false;
+      if (ctrlF.g === 'atr' && !(o.c.atr > 0)) return false; if (ctrlF.g === 'prox' && !(o.c.atr <= 0 && o.c.lim && o.c.g !== 'aprov' && o.c.g !== 'cancel' && ctrlDia(o.c.lim, hoje) <= 7)) return false;
+      if (ctrlF.g && ctrlF.g !== 'todos' && ctrlF.g !== 'atr' && ctrlF.g !== 'prox' && o.c.g !== ctrlF.g) return false; if (ctrlF.atr && !(o.c.atr > 0)) return false; if (ctrlF.mud && !mudMap[o.d.k]) return false; return true;
     }).sort(function (a, b) { return (b.c.atr > 0) - (a.c.atr > 0) || b.c.atr - a.c.atr || (ordem[a.c.g] || 9) - (ordem[b.c.g] || 9) || a.d.k.localeCompare(b.d.k); });
     var estados = {}; docs.forEach(function (d) { estados[d.ek] = d.e; });
-    h += '<div class="text-sm font-semibold mb-1">📄 ' + LL('Documentos', 'Documentos') + ' (' + lista.length + ')</div>' +
+    h += '<div class="text-sm font-semibold mb-1"><span id="ctrlTabela"></span>📄 ' + LL('Documentos', 'Documentos') + ' (' + lista.length + ')' + (ctrlF.g && ctrlF.g !== 'todos' ? ' <a href="#" class="text-xs" onclick="ctrlGrupo(\'todos\');return false">✕ ' + LL('quitar filtro', 'limpar filtro') + '</a>' : '') + '</div>' +
       '<div class="row gap-2 mb-2" style="flex-wrap:wrap;align-items:center"><input class="input" style="max-width:260px" placeholder="' + LL('Buscar código o descripción…', 'Buscar código ou descrição…') + '" value="' + esc(ctrlF.q) + '" oninput="ctrlFiltrar(\'q\',this.value)">' +
       '<select class="input" style="max-width:220px" onchange="ctrlFiltrar(\'est\',this.value)"><option value="">' + LL('Todos los estados', 'Todos os estados') + '</option>' + Object.keys(estados).map(function (k) { return '<option value="' + esc(k) + '"' + (ctrlF.est === k ? ' selected' : '') + '>' + esc(estados[k]) + '</option>'; }).join('') + '</select>' +
       '<label class="text-sm"><input type="checkbox"' + (ctrlF.atr ? ' checked' : '') + ' onchange="ctrlFiltrar(\'atr\',this.checked)"> ' + LL('Solo atrasados', 'Só atrasados') + '</label><label class="text-sm"><input type="checkbox"' + (ctrlF.mud ? ' checked' : '') + ' onchange="ctrlFiltrar(\'mud\',this.checked)"> ' + LL('Solo con cambios', 'Só com mudanças') + '</label></div>' +
@@ -3507,7 +3517,8 @@ window.FIREBASE_CONFIG = {
     }).join('') + '</details>';
     det.innerHTML = h;
   }
-  window.ctrlEscolher = function (id) { ctrlSel = id; ctrlF = { q: '', est: '', atr: false, mud: false }; renderCtrl(); };
+  window.ctrlEscolher = function (id) { ctrlSel = id; ctrlF = { q: '', est: '', atr: false, mud: false, g: '' }; renderCtrl(); };
+  window.ctrlGrupo = function (g) { ctrlF.g = (ctrlF.g === g || g === 'todos') ? '' : g; renderCtrl(); var e = document.getElementById('ctrlTabela'); if (e && ctrlF.g) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   window.ctrlFiltrar = function (k, v) { ctrlF[k] = v; var el = document.activeElement, pos = el && el.selectionStart; renderCtrl(); if (k === 'q') { var inp = document.querySelector('#ctrlDet input[oninput]'); if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} } } };
   window.ctrlImportar = async function (inp) {
     var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
@@ -3526,7 +3537,7 @@ window.FIREBASE_CONFIG = {
       var ent = { em: corte, por: sessao.email, arq: f.name, n: res.docs.length, res: rs, mud: mud.slice(0, 300) }; if (!ant) ent.primeira = true;
       var doc = { id: ctrlSel, obraId: ctrlSel, obraNome: ob.nome || '', projetoId: ob.projetoId || '', projetoNome: ob.projetoNome || projNome(ob.projetoId), atual: { em: corte, por: sessao.email, arq: f.name, docs: res.docs }, historico: [ent].concat(ex ? (ex.historico || []) : []).slice(0, 12) };
       var r = await gravar('ctrl', doc, ex ? (Number(ex.rev) || 0) : undefined);
-      if (r) { ctrlF = { q: '', est: '', atr: false, mud: false }; renderCtrl(); window.skipUI.toast(LL('Importado: ', 'Importado: ') + res.docs.length + LL(' documentos.', ' documentos.'), { type: 'success' }); }
+      if (r) { ctrlF = { q: '', est: '', atr: false, mud: false, g: '' }; renderCtrl(); window.skipUI.toast(LL('Importado: ', 'Importado: ') + res.docs.length + LL(' documentos.', ' documentos.'), { type: 'success' }); }
     } catch (e) { window.skipUI.toast(LL('No se pudo leer el archivo.', 'Não foi possível ler o arquivo.'), { type: 'error' }); }
   };
   window.ctrlCopiar = async function () {
