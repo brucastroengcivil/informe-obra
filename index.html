@@ -1834,7 +1834,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "16.1";
+  var APP_VERSION = "16.2";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1875,7 +1875,30 @@ window.FIREBASE_CONFIG = {
   };
   // Atualização automática do próprio app: compara a versão publicada com a que está aberta.
   // Os DADOS já atualizam em tempo real; isto cobre o código (HTML) novo. Nunca recarrega com o formulário aberto.
-  var ultimaChecagem = 0, versaoPendente = false;
+  var ultimaChecagem = 0, versaoPendente = false, desatualizado = false;
+  // Versão antiga aberta: o app avisa com um botão fixo e NÃO deixa gravar nada até atualizar.
+  function mostrarAvisoVersao(on) {
+    desatualizado = !!on;
+    var el = document.getElementById('avisoVersao');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'avisoVersao';
+      el.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:100000;background:#b42318;color:#fff;padding:10px 14px;display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.35)';
+      el.innerHTML = '<span style="font-size:22px;animation:avGira 1.6s linear infinite;display:inline-block">🔄</span><span id="avisoVersaoTxt"></span><button type="button" onclick="atualizarAgora()" style="background:#fff;color:#b42318;border:0;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:14px"></button>';
+      var st = document.createElement('style'); st.textContent = '@keyframes avGira{to{transform:rotate(360deg)}}'; document.head.appendChild(st);
+      document.body.appendChild(el);
+    }
+    el.children[1].textContent = LL2('Hay una nueva versión de la aplicación. Actualice para poder editar o guardar.', 'Há uma nova versão do aplicativo. Atualize para poder editar ou salvar.');
+    el.children[2].textContent = LL2('Actualizar ahora', 'Atualizar agora');
+    el.style.display = on ? 'flex' : 'none';
+    document.body.style.paddingTop = on ? '52px' : '';
+  }
+  function LL2(es, pt) { var l = lsGet('iad_lang'); return l === 'pt' ? pt : es; }
+  window.atualizarAgora = function () {
+    var f = document.getElementById('vNovo');
+    if (f && !f.classList.contains('hide') && !confirm(LL2('Hay un informe abierto sin guardar: se perderá lo que no esté guardado. ¿Actualizar ahora?', 'Há um informe aberto: o que não foi salvo será perdido. Atualizar agora?'))) return;
+    try { sessionStorage.removeItem('iad_reload_para'); } catch (e) {}
+    window.forcarAtualizacao();
+  };
   function recarregarSeguro() {
     var f = document.getElementById('vNovo');
     if (f && !f.classList.contains('hide')) return;
@@ -1890,7 +1913,8 @@ window.FIREBASE_CONFIG = {
       var r = await fetch(url + '?v=' + agora, { cache: 'no-store' });
       if (!r.ok) return;
       var m = /var APP_VERSION = "([^"]+)"/.exec(await r.text());
-      if (!m || m[1] === APP_VERSION) { versaoPendente = false; return; }
+      if (!m || m[1] === APP_VERSION) { versaoPendente = false; mostrarAvisoVersao(false); return; }
+      mostrarAvisoVersao(true);
       var tentada = null; try { tentada = sessionStorage.getItem('iad_reload_para'); } catch (e) {}
       if (tentada === m[1]) return;                                   // já tentou recarregar para esta versão: evita laço
       versaoPendente = true;
@@ -1903,7 +1927,7 @@ window.FIREBASE_CONFIG = {
   window.addEventListener('online', function () { verificarVersao(true); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') verificarVersao(false); });
   document.addEventListener('change', function () { verificarVersao(false); });
-  setInterval(function () { verificarVersao(false); }, 300000);
+  setInterval(function () { verificarVersao(true); }, 120000);
   var lang = (function () { var l = lsGet('iad_lang'); return (l === 'pt' || l === 'es') ? l : IDIOMA_PADRAO; })();
   function t(k) { return (DICT[lang] && DICT[lang][k]) || DICT.es[k] || k; }
   window.addEventListener('error', function () { var s = document.getElementById('sealErro'); if (s) s.style.display = 'block'; });
@@ -1971,7 +1995,8 @@ window.FIREBASE_CONFIG = {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
     return COLS_ESSENC.some(function (k) { return carregado[k] && doCache[k]; });
   }
-  function podeEscrever() { return !!(sessao && fs && todosCarregados() && !offline()); }
+  function podeEscrever() { return !!(sessao && fs && todosCarregados() && !offline() && !desatualizado); }
+  function msgBloqueio() { return desatualizado ? LL2('Aplicación desactualizada: pulse “Actualizar ahora” para poder guardar.', 'Aplicativo desatualizado: toque em “Atualizar agora” para poder salvar.') : t('somenteLeitura'); }
 
   function carregarLegado() {
     var d = load(LS_DB, null), out = vazio();
@@ -2105,7 +2130,8 @@ window.FIREBASE_CONFIG = {
   // rev === undefined  → CRIAR (falha se já existir)
   // rev === número     → ATUALIZAR só se o documento ainda estiver nessa revisão
   async function gravar(k, obj, rev) {
-    if (!podeEscrever()) { window.skipUI.toast(t('somenteLeitura'), { type: 'error', duration: 6000 }); return null; }
+    if (Date.now() - ultimaChecagem > 20000) await verificarVersao(true);
+    if (!podeEscrever()) { window.skipUI.toast(msgBloqueio(), { type: 'error', duration: 6000 }); return null; }
     var ref = FS.doc(fs, COLS[k], obj.id);
     try {
       var novoRev = await FS.runTransaction(fs, async function (tx) {
@@ -2127,7 +2153,8 @@ window.FIREBASE_CONFIG = {
     } catch (e) { tratarErro(e); agendarRender(); return null; }
   }
   async function remover(k, id, rev) {
-    if (!podeEscrever()) { window.skipUI.toast(t('somenteLeitura'), { type: 'error', duration: 6000 }); return false; }
+    if (Date.now() - ultimaChecagem > 20000) await verificarVersao(true);
+    if (!podeEscrever()) { window.skipUI.toast(msgBloqueio(), { type: 'error', duration: 6000 }); return false; }
     var ref = FS.doc(fs, COLS[k], id);
     try {
       await FS.runTransaction(fs, async function (tx) {
@@ -2840,7 +2867,7 @@ window.FIREBASE_CONFIG = {
     var papel = document.getElementById('uPapel').value;
     if (!nome || !email || senha.length < 6) { window.skipUI.toast(lang === 'pt' ? 'Dados inválidos (senha mínima de 6 caracteres)' : 'Datos inválidos (contraseña mínima de 6 caracteres)', { type: 'error' }); return; }
     if (achaUsuario(email) || ehAdminMail(email)) { window.skipUI.toast(t('emailExiste'), { type: 'error' }); return; }
-    if (!podeEscrever()) { window.skipUI.toast(t('somenteLeitura'), { type: 'error', duration: 6000 }); return; }
+    if (!podeEscrever()) { window.skipUI.toast(msgBloqueio(), { type: 'error', duration: 6000 }); return; }
     if (criandoUsuario) return;
     criandoUsuario = true;
     try {
@@ -2896,7 +2923,7 @@ window.FIREBASE_CONFIG = {
     if (c) c.classList.toggle('hide', !(sessao && sessao.papel === 'admin' && temLegado()));
   }
   window.importarLocais = async function () {
-    if (!podeEscrever()) { window.skipUI.toast(t('somenteLeitura'), { type: 'error', duration: 6000 }); return; }
+    if (!podeEscrever()) { window.skipUI.toast(msgBloqueio(), { type: 'error', duration: 6000 }); return; }
     if (!confirm(lang === 'pt' ? 'Importar para o banco compartilhado os dados que estavam só neste aparelho? (itens com o mesmo nome não são duplicados)' : '¿Importar a la base compartida los datos que estaban solo en este dispositivo? (los elementos con el mismo nombre no se duplican)')) return;
     var leg = carregarLegado(), n = 0, mapP = {}, mapO = {}, agora = new Date().toISOString();
     var i, x, ex;
