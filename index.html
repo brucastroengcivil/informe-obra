@@ -1841,7 +1841,7 @@ window.FIREBASE_CONFIG = {
       lidas: 'Atividades', nomeadas: 'com nome', dataInvalida: 'Data inválida (use dd/mm/aaaa).'
     }
   };
-  var APP_VERSION = "16.8";
+  var APP_VERSION = "17.6";
   var IDIOMA_PADRAO = "es";
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -3459,8 +3459,9 @@ window.FIREBASE_CONFIG = {
     });
     return { docs: docs, linhas: linhas };
   }
-  function ctrlHorizonte(hoje) {                 // hoje + 3 meses (AAAA-MM-DD): previstos sem emitir com data além disto são desconsiderados
-    var d = new Date(hoje + 'T12:00:00'); d.setMonth(d.getMonth() + 3);
+  function ctrlFora(g) { return g === 'longe' || g === 'antigo'; }   // grupos desconsiderados em toda a análise
+  function ctrlHorizonte(hoje, meses) {          // hoje ± N meses (AAAA-MM-DD); padrão +3
+    var d = new Date(hoje + 'T12:00:00'); d.setMonth(d.getMonth() + (meses == null ? 3 : meses));
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
   function ctrlClasse(d, hoje) {                 // grupo do estado + atraso (dias) em relação a hoje
@@ -3468,7 +3469,7 @@ window.FIREBASE_CONFIG = {
     if (ek === 'aprobado' || ek === 'aprobado para ejecucion') { g = 'aprov'; if (d.de && d.pa && d.de > d.pa) apr = ctrlDia(d.de, d.pa); }
     else if (ek === 'cancelado') g = 'cancel';
     else if (ek === 'obsolete') g = 'obs';
-    else if (ek === 'previsto') { g = (d.pe && !d.pi && d.pe > ctrlHorizonte(hoje)) ? 'longe' : 'prev'; lim = d.pe; }
+    else if (ek === 'previsto') { g = (d.pe && !d.pi && d.pe > ctrlHorizonte(hoje)) ? 'longe' : ((d.pe && !d.pi && d.pe < ctrlHorizonte(hoje, -6)) ? 'antigo' : 'prev'); lim = d.pe; }
     else if (ek === 'reprobado' || ek === 'aprobado con comentarios') { g = 'coment'; lim = d.pa; }
     else { g = 'rev'; lim = d.pa; }
     if (lim && hoje > lim && (g === 'prev' || g === 'rev' || g === 'coment')) atr = ctrlDia(hoje, lim);
@@ -3495,10 +3496,10 @@ window.FIREBASE_CONFIG = {
   }
   function ctrlDe(obraId) { return (db.ctrl || []).filter(function (x) { return x.id === obraId; })[0] || null; }
   function ctrlStats(docs, hoje) {
-    var s = { n: 0, longe: 0, aprov: 0, rev: 0, prev: 0, coment: 0, cancel: 0, atrasados: [], aprovAtr: 0, prox: 0 };
+    var s = { n: 0, longe: 0, antigo: 0, aprov: 0, rev: 0, prev: 0, coment: 0, cancel: 0, atrasados: [], aprovAtr: 0, prox: 0 };
     docs.forEach(function (d) {
       var c = ctrlClasse(d, hoje); if (c.g === 'obs') return;
-      s[c.g] = (s[c.g] || 0) + 1; if (c.g === 'longe') return; s.n++; if (c.g === 'aprov' && c.apr > 0) s.aprovAtr++;
+      s[c.g] = (s[c.g] || 0) + 1; if (ctrlFora(c.g)) return; s.n++; if (c.g === 'aprov' && c.apr > 0) s.aprovAtr++;
       if (c.atr > 0) s.atrasados.push({ d: d, atr: c.atr });
       else if (c.lim && c.g !== 'aprov' && c.g !== 'cancel' && ctrlDia(c.lim, hoje) <= 7) s.prox++;
     });
@@ -3506,7 +3507,7 @@ window.FIREBASE_CONFIG = {
     s.ativos = s.n - s.cancel; s.pct = s.ativos ? Math.round(100 * s.aprov / s.ativos) : 0;
     return s;
   }
-  var CTRL_BADGE = { aprov: ['#dcfce7', '#166534'], rev: ['#dbeafe', '#1e40af'], prev: ['#f1f5f9', '#475569'], coment: ['#fef3c7', '#92400e'], cancel: ['#fee2e2', '#991b1b'], longe: ['#f1f5f9', '#94a3b8'], obs: ['#f1f5f9', '#94a3b8'] };
+  var CTRL_BADGE = { aprov: ['#dcfce7', '#166534'], rev: ['#dbeafe', '#1e40af'], prev: ['#f1f5f9', '#475569'], coment: ['#fef3c7', '#92400e'], cancel: ['#fee2e2', '#991b1b'], longe: ['#f1f5f9', '#94a3b8'], antigo: ['#f1f5f9', '#94a3b8'], obs: ['#f1f5f9', '#94a3b8'] };
   function ctrlBadge(d, g) { var c = CTRL_BADGE[g] || CTRL_BADGE.rev; return '<span style="background:' + c[0] + ';color:' + c[1] + ';padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap">' + esc(d.e || '—') + '</span>'; }
   function ctrlTextoMud(m) {
     var p = [];
@@ -3523,6 +3524,7 @@ window.FIREBASE_CONFIG = {
   var ctrlAba = 'ctrl';
   var CTRL_COR = { aprov: '#22b04b', rev: '#3b82f6', coment: '#f59e0b', prev: '#94a3b8', cancel: '#ef4444' };
   function ctrlNomeG(g) { return { aprov: LL('Aprobados', 'Aprovados'), rev: LL('En revisión', 'Em revisão'), coment: LL('Con comentarios / reprobados', 'Com comentários / reprovados'), prev: LL('Previstos', 'Previstos'), cancel: LL('Cancelados', 'Cancelados') }[g]; }
+  function ctrlNomeP(g) { return g === 'coment' ? LL('Con comentarios / reprobado', 'Com comentários / reprovado') : ctrlNomeG(g); }
   var CTRL_ORDG = ['aprov', 'rev', 'coment', 'prev', 'cancel'];
   function ctrlLegenda() { return '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0">' + CTRL_ORDG.map(function (g) { return '<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + CTRL_COR[g] + ';margin-right:5px;vertical-align:-1px"></i>' + ctrlNomeG(g) + '</span>'; }).join('') + '</div>'; }
   function ctrlBarrasEmp(linhas) {               // linhas: [{rot, seg:[{g,v}], tot, extra}] -> barras horizontais empilhadas (100%)
@@ -3540,7 +3542,7 @@ window.FIREBASE_CONFIG = {
     return h + '<text x="100" y="104" text-anchor="middle" font-size="34" font-weight="800" fill="#0a2a66">' + centro + '</text><text x="100" y="126" text-anchor="middle" font-size="12" fill="#64748b">' + sub + '</text></svg>';
   }
   function ctrlColunas(itens, cor, alt) {         // itens: [{rot, v, cor?}]
-    var max = Math.max.apply(null, itens.map(function (x) { return x.v; }).concat([1])), W = Math.max(itens.length * 46, 300), H = alt || 170, h = '<div style="overflow-x:auto"><svg viewBox="0 0 ' + W + ' ' + (H + 34) + '" width="' + W + '" height="' + (H + 34) + '">';
+    var max = Math.max.apply(null, itens.map(function (x) { return x.v; }).concat([1])), W = Math.max(itens.length * 46, 300), H = alt || 170, h = '<div><svg viewBox="0 0 ' + W + ' ' + (H + 34) + '" width="100%" style="max-width:' + Math.round(W * 1.5) + 'px">';
     itens.forEach(function (x, i) {
       var bh = Math.round((H - 22) * x.v / max), xx = i * 46 + 8;
       h += '<rect x="' + xx + '" y="' + (H - bh) + '" width="30" height="' + bh + '" rx="4" fill="' + (x.cor || cor) + '"><title>' + esc(x.rot) + ': ' + x.v + '</title></rect><text x="' + (xx + 15) + '" y="' + (H - bh - 5) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">' + (x.v || '') + '</text><text x="' + (xx + 15) + '" y="' + (H + 15) + '" text-anchor="middle" font-size="10" fill="#64748b">' + esc(x.rot) + '</text>';
@@ -3548,47 +3550,79 @@ window.FIREBASE_CONFIG = {
     return h + '</svg></div>';
   }
   function ctrlLinha(pts) {                       // pts: [{rot, v}] valores 0-100
-    var W = 560, H = 160, n = pts.length, h = '<svg viewBox="0 0 ' + (W + 40) + ' ' + (H + 40) + '" width="100%" style="max-width:640px">';
-    [0, 50, 100].forEach(function (g) { var y = 10 + H - H * g / 100; h += '<line x1="34" x2="' + (W + 34) + '" y1="' + y + '" y2="' + y + '" stroke="#e5e9f1"/><text x="28" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#64748b">' + g + '%</text>'; });
-    var xy = pts.map(function (p, i) { return [34 + (n > 1 ? i * W / (n - 1) : W / 2), 10 + H - H * p.v / 100]; });
+    var W = 520, H = 150, n = pts.length, mn = Math.max(0, Math.floor((Math.min.apply(null, pts.map(function (p) { return p.v; })) - 10) / 10) * 10), h = '<svg viewBox="0 0 ' + (W + 80) + ' ' + (H + 60) + '" width="100%" style="max-width:640px">';
+    [mn, Math.round((mn + 100) / 2), 100].forEach(function (g) { var y = 26 + H - H * (g - mn) / (100 - mn); h += '<line x1="44" x2="' + (W + 64) + '" y1="' + y + '" y2="' + y + '" stroke="#e5e9f1"/><text x="38" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#64748b">' + g + '%</text>'; });
+    var xy = pts.map(function (p, i) { return [70 + (n > 1 ? i * (W - 20) / (n - 1) : W / 2), 26 + H - H * (p.v - mn) / (100 - mn)]; });
     h += '<polyline fill="none" stroke="#22b04b" stroke-width="3" points="' + xy.map(function (q) { return q.join(','); }).join(' ') + '"/>';
     pts.forEach(function (p, i) { h += '<circle cx="' + xy[i][0] + '" cy="' + xy[i][1] + '" r="4.5" fill="#22b04b"><title>' + esc(p.rot) + ': ' + p.v + '%</title></circle><text x="' + xy[i][0] + '" y="' + (xy[i][1] - 9) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">' + p.v + '%</text><text x="' + xy[i][0] + '" y="' + (H + 30) + '" text-anchor="middle" font-size="10" fill="#64748b">' + esc(p.rot) + '</text>'; });
     return h + '</svg>';
   }
+  function ctrlPizza(seg, centro, sub) {          // rosca com setas: cada cor aponta para um rótulo "status · quantidade"
+    var tot = seg.reduce(function (a, x) { return a + x.v; }, 0) || 1, cx = 500, cy = 160, R = 88, SW = 38, ang = -Math.PI / 2, arcs = '', labs = [];
+    arcs = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="#eef2f8" stroke-width="' + SW + '"/>';
+    var C = 2 * Math.PI * R, off = 0;
+    seg.forEach(function (x) {
+      if (x.v <= 0) return;
+      var len = C * x.v / tot, a0 = ang, a1 = ang + 2 * Math.PI * x.v / tot, am = (a0 + a1) / 2; ang = a1;
+      arcs += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + CTRL_COR[x.g] + '" stroke-width="' + SW + '" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>'; off += len;
+      labs.push({ g: x.g, v: x.v, am: am, side: Math.cos(am) >= 0 ? 1 : -1, px: cx + (R + SW / 2 + 1) * Math.cos(am), py: cy + (R + SW / 2 + 1) * Math.sin(am), ex: cx + (R + SW / 2 + 22) * Math.cos(am), ey: cy + (R + SW / 2 + 22) * Math.sin(am) });
+    });
+    [1, -1].forEach(function (sd) {                // rótulos em coluna fixa, sem sobreposição
+      var l = labs.filter(function (q) { return q.side === sd; }).sort(function (a, b) { return a.py - b.py; }), i, lo = 26, hi = 2 * cy - 26;
+      l.forEach(function (q) { q.ly = Math.min(hi, Math.max(lo, q.py)); });
+      for (i = 1; i < l.length; i++) if (l[i].ly - l[i - 1].ly < 40) l[i].ly = l[i - 1].ly + 40;
+      var ov = l.length ? l[l.length - 1].ly - hi : 0; if (ov > 0) { l.forEach(function (q) { q.ly -= ov; }); for (i = l.length - 2; i >= 0; i--) if (l[i + 1].ly - l[i].ly < 40) l[i].ly = l[i + 1].ly - 40; }
+    });
+    var h = '<svg viewBox="0 0 1000 ' + (2 * cy) + '" width="100%" style="max-width:1000px;margin:0 auto"><defs><marker id="cpSeta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>' + arcs;
+    labs.forEach(function (q) {
+      var tx = cx + q.side * (R + SW / 2 + 70), ex = cx + q.side * (R + SW / 2 + 48);
+      h += '<polyline fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#cpSeta)" points="' + tx + ',' + q.ly + ' ' + ex + ',' + q.ly + ' ' + q.px + ',' + q.py + '"/>' +
+        '<rect x="' + (q.side > 0 ? tx + 5 : tx - 15) + '" y="' + (q.ly - 8) + '" width="10" height="10" rx="2" fill="' + CTRL_COR[q.g] + '"/>' +
+        '<text x="' + (q.side > 0 ? tx + 20 : tx - 20) + '" y="' + (q.ly) + '" text-anchor="' + (q.side > 0 ? 'start' : 'end') + '" font-size="15" font-weight="700" fill="#0f172a">' + esc(ctrlNomeP(q.g)) + '</text>' +
+        '<text x="' + (q.side > 0 ? tx + 20 : tx - 20) + '" y="' + (q.ly + 18) + '" text-anchor="' + (q.side > 0 ? 'start' : 'end') + '" font-size="13" fill="#475569">' + q.v + ' ' + (q.v === 1 ? LL('documento', 'documento') : LL('documentos', 'documentos')) + ' (' + Math.round(100 * q.v / tot) + '%)</text>';
+    });
+    return h + '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="34" font-weight="800" fill="#0a2a66">' + centro + '</text><text x="' + cx + '" y="' + (cy + 28) + '" text-anchor="middle" font-size="14" fill="#64748b">' + sub + '</text></svg>';
+  }
   function renderCtrlGraf() {
     var hoje = hojeISO(), obras = ctrlObras(), com = obras.filter(function (o) { return ctrlDe(o.id); }), el = document.getElementById('ctrlGraf');
     if (!com.length) { el.innerHTML = '<div class="card"><section><p class="muted text-sm">' + LL('Aún no hay datos: importe un CSV en la pestaña “Control”.', 'Ainda não há dados: importe um CSV na aba “Controle”.') + '</p></section></div>'; return; }
-    var card = function (tit, corpo, extra) { return '<div class="card mb-3"' + (extra || '') + '><header><h3>' + tit + '</h3></header><section>' + corpo + '</section></div>'; };
-    var h = '', linhas = com.map(function (o) {
-      var x = ctrlDe(o.id), s = ctrlStats(x.atual.docs, hoje);
-      return { id: o.id, rot: mtRotulo(o), s: s, seg: CTRL_ORDG.map(function (g) { return { g: g, v: s[g] || 0 }; }), tot: s.n, extra: s.pct + '% ' + LL('aprob.', 'aprov.') };
-    });
-    h += card('📊 ' + LL('Estado de los documentos por obra', 'Status dos documentos por obra'), ctrlLegenda() + ctrlBarrasEmp(linhas) + '<p class="text-xs muted">' + LL('Clic en una obra para ver su detalle abajo.', 'Clique numa obra para ver o detalhe abaixo.') + '</p>');
-    var maxAt = Math.max.apply(null, linhas.map(function (l) { return l.s.atrasados.length; }).concat([1]));
-    h += card('⏰ ' + LL('Documentos atrasados por obra', 'Documentos atrasados por obra'), ctrlColunas(linhas.map(function (l) { return { rot: l.rot.split('›').pop().trim().slice(0, 7), v: l.s.atrasados.length, cor: l.s.atrasados.length ? '#b42318' : '#22b04b' }; }), '#b42318'));
-    // ---- obra selecionada
     var sel = ctrlSel && ctrlDe(ctrlSel) ? ctrlSel : com[0].id, ob = db.obras.filter(function (o) { return o.id === sel; })[0] || {}, x = ctrlDe(sel), docs = x.atual.docs, s = ctrlStats(docs, hoje);
     var opts = com.map(function (o) { return '<option value="' + o.id + '"' + (o.id === sel ? ' selected' : '') + '>' + esc(mtRotulo(o)) + '</option>'; }).join('');
-    h += '<div class="card mb-3"><header><h3>🔎 ' + LL('Detalle de la obra', 'Detalhe da obra') + '</h3></header><section><select class="input" style="max-width:420px;margin-bottom:10px" onchange="ctrlEscolher(this.value)">' + opts + '</select><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">' +
-      ctrlDonut(CTRL_ORDG.map(function (g) { return { g: g, v: s[g] || 0 }; }), s.pct + '%', LL('aprobado', 'aprovado')) + '<div>' + ctrlLegenda().replace('margin:6px 0', 'flex-direction:column;gap:6px;margin:0') + '<p class="text-sm"><b>' + s.n + '</b> ' + LL('documentos · ', 'documentos · ') + '<b style="color:#b42318">' + s.atrasados.length + '</b> ' + LL('atrasados', 'atrasados') + '</p></div></div></section></div>';
-    // por tipo de documento
+    var card = function (tit, corpo, st) { return '<div class="card" style="margin:0;' + (st || '') + '"><header><h3>' + tit + '</h3></header><section>' + corpo + '</section></div>'; };
+    var kpi = function (v, l, cor) { return '<div style="flex:1;min-width:120px;background:#fff;border:1px solid #e3eaf7;border-radius:14px;padding:12px 14px;border-top:5px solid ' + cor + '"><div style="font-size:30px;font-weight:800;color:' + cor + '">' + v + '</div><div class="text-xs muted">' + l + '</div></div>'; };
+    var h = '<div style="background:linear-gradient(90deg,#004a99,#0a6fd1);color:#fff;border-radius:16px;padding:16px 20px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><div style="font-size:13px;opacity:.85">' + LL('Control de proyectos · estado de la ingeniería', 'Controle de projetos · status da engenharia') + '</div><div style="font-size:24px;font-weight:800">' + esc(mtRotulo(ob)) + '</div><div style="font-size:12px;opacity:.85">' + LL('Datos del ', 'Dados de ') + fmtData((x.atual.em || '').slice(0, 10)) + ' · ' + LL('análisis al ', 'análise em ') + fmtData(hoje) + '</div></div>' +
+      '<select class="input" style="max-width:320px" onchange="ctrlEscolher(this.value)">' + opts + '</select></div>';
+    h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">' + kpi(s.n, LL('Documentos en análisis', 'Documentos em análise'), '#0a2a66') + kpi(s.pct + '%', LL('Aprobado', 'Aprovado'), '#22b04b') + kpi(s.rev + s.coment, LL('En revisión / comentarios', 'Em revisão / comentários'), '#3b82f6') + kpi(s.prev, LL('Previstos por emitir', 'Previstos a emitir'), '#94a3b8') + kpi(s.atrasados.length, LL('Atrasados', 'Atrasados'), s.atrasados.length ? '#b42318' : '#22b04b') + '</div>';
+    h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px;align-items:start">';
+    // pizza com setas
+    h += card('🥧 ' + LL('Distribución por estado', 'Distribuição por status'), '<div style="text-align:center">' + ctrlPizza(CTRL_ORDG.map(function (g) { return { g: g, v: s[g] || 0 }; }), s.pct + '%', LL('aprobado (sin cancelados)', 'aprovado (sem cancelados)')) + '</div>', 'grid-column:1/-1;');
+    // atrasados resumidos
+    var lt = s.atrasados.slice(0, 10), corpo;
+    if (!s.atrasados.length) corpo = '<p style="color:#166534;font-weight:700">✔ ' + LL('Ningún documento atrasado.', 'Nenhum documento atrasado.') + '</p>';
+    else corpo = '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr class="muted" style="text-align:left;font-size:11px"><th>' + LL('Documento', 'Documento') + '</th><th>' + LL('Estado', 'Estado') + '</th><th>' + LL('Fecha prevista', 'Data prevista') + '</th><th style="text-align:right">' + LL('Atraso', 'Atraso') + '</th></tr></thead><tbody>' + lt.map(function (a) {
+      var c = ctrlClasse(a.d, hoje); return '<tr style="border-top:1px solid #eef2f8"><td style="padding:5px 4px"><b>' + esc(a.d.k) + '</b><div class="muted" style="font-size:11px">' + esc((a.d.d || '').slice(0, 48)) + ((a.d.d || '').length > 48 ? '…' : '') + '</div></td><td>' + esc(a.d.e) + '</td><td style="white-space:nowrap">' + fmtData(c.lim) + '</td><td style="text-align:right;font-weight:800;color:#b42318;white-space:nowrap">+' + a.atr + ' d</td></tr>';
+    }).join('') + '</tbody></table>' + (s.atrasados.length > lt.length ? '<p class="text-xs muted mt-1">+ ' + (s.atrasados.length - lt.length) + ' ' + LL('más (ver pestaña Control)', 'mais (ver aba Controle)') + '</p>' : '');
+    h += card('⏰ ' + LL('Documentos atrasados', 'Documentos atrasados') + ' (' + s.atrasados.length + ')', corpo);
+    // por tipo
     var tipos = {}; docs.forEach(function (d) {
-      var c = ctrlClasse(d, hoje); if (c.g === 'obs' || c.g === 'longe') return;
+      var c = ctrlClasse(d, hoje); if (c.g === 'obs' || ctrlFora(c.g)) return;
       var tp = (d.k.match(/^[A-Z]+-([A-Z]{2})/) || [])[1] || '??'; tipos[tp] = tipos[tp] || { aprov: 0, rev: 0, coment: 0, prev: 0, cancel: 0, n: 0 }; tipos[tp][c.g]++; tipos[tp].n++;
     });
-    var lt = Object.keys(tipos).sort().map(function (tp) { var t0 = tipos[tp]; return { id: sel, rot: tp + ' · ' + (CTRL_TIPOS[tp] || LL('Otros', 'Outros')), seg: CTRL_ORDG.map(function (g) { return { g: g, v: t0[g] }; }), tot: t0.n, extra: t0.n + ' ' + LL('docs', 'docs') }; });
-    h += card('🗂️ ' + LL('Por tipo de documento', 'Por tipo de documento'), ctrlLegenda() + ctrlBarrasEmp(lt));
+    var ltp = Object.keys(tipos).sort().map(function (tp) { var t0 = tipos[tp]; return { id: sel, rot: tp + ' · ' + (CTRL_TIPOS[tp] || LL('Otros', 'Outros')), seg: CTRL_ORDG.map(function (g) { return { g: g, v: t0[g] }; }), tot: t0.n, extra: t0.n + ' docs' }; });
+    h += card('🗂️ ' + LL('Por tipo de documento', 'Por tipo de documento'), ctrlLegenda() + ctrlBarrasEmp(ltp));
     // faixas de atraso
     var fx = [[1, 30, '1-30 d'], [31, 90, '31-90 d'], [91, 180, '91-180 d'], [181, 99999, '>180 d']].map(function (f) { return { rot: f[2], v: s.atrasados.filter(function (a) { return a.atr >= f[0] && a.atr <= f[1]; }).length }; });
     h += card('⏳ ' + LL('Antigüedad de los atrasos', 'Idade dos atrasos'), ctrlColunas(fx, '#b42318'));
-    // aprovações por mês (últimos 12 meses)
+    // aprovações por mês
     var meses = [], d0 = new Date(hoje + 'T12:00:00'), i;
     for (i = 11; i >= 0; i--) { var dm = new Date(d0.getFullYear(), d0.getMonth() - i, 1); meses.push({ k: dm.getFullYear() + '-' + pad2(dm.getMonth() + 1), rot: pad2(dm.getMonth() + 1) + '/' + String(dm.getFullYear()).slice(2), v: 0 }); }
     docs.forEach(function (d) { if (ctrlClasse(d, hoje).g !== 'aprov' || !d.de) return; var m = meses.filter(function (q) { return q.k === d.de.slice(0, 7); })[0]; if (m) m.v++; });
-    h += card('✅ ' + LL('Aprobaciones por mes (últimos 12 meses)', 'Aprovações por mês (últimos 12 meses)'), ctrlColunas(meses, '#22b04b'));
-    // evolução (importações com totais)
+    h += card('✅ ' + LL('Aprobaciones por mes (12 meses)', 'Aprovações por mês (12 meses)'), ctrlColunas(meses, '#22b04b'));
     var ev = (x.historico || []).filter(function (e) { return e.st; }).reverse();
-    h += card('📈 ' + LL('Evolución del % aprobado por importación', 'Evolução do % aprovado por importação'), ev.length >= 2 ? ctrlLinha(ev.map(function (e) { return { rot: fmtDM(e.em.slice(0, 10)), v: e.st.pct }; })) : '<p class="muted text-sm">' + LL('Se dibuja a partir de la segunda importación hecha con esta versión.', 'É desenhado a partir da segunda importação feita com esta versão.') + '</p>');
+    if (ev.length >= 2) h += card('📈 ' + LL('Evolución del % aprobado', 'Evolução do % aprovado'), ctrlLinha(ev.map(function (e) { return { rot: fmtDM(e.em.slice(0, 10)), v: e.st.pct }; })));
+    h += '</div>';
+    var fora = (s.longe || 0) + (s.antigo || 0);
+    if (fora) h += '<p class="text-xs muted mt-2">' + fora + ' ' + LL('documentos previstos desconsiderados del análisis (fecha prevista vencida hace más de 6 meses sin emisión, o a más de 3 meses en el futuro).', 'documentos previstos desconsiderados da análise (data prevista vencida há mais de 6 meses sem emissão, ou a mais de 3 meses no futuro).') + '</p>';
     el.innerHTML = h;
   }
   window.ctrlAbaSel = function (a) { ctrlAba = a; renderCtrl(); };
@@ -3622,7 +3656,7 @@ window.FIREBASE_CONFIG = {
     if (h0 && !h0.primeira) (h0.mud || []).forEach(function (m) { mudMap[m.k] = m; });
     var kp = function (v, l, cor, g) { var at = ctrlF.g === g; return '<div ' + (g ? 'onclick="ctrlGrupo(\'' + g + '\')" title="' + LL('Clic para filtrar', 'Clique para filtrar') + '" ' : '') + 'style="' + (g ? 'cursor:pointer;' : '') + (at ? 'outline:3px solid #004a99;' : '') + 'flex:1;min-width:110px;background:#f6f9ff;border:1px solid #e3eaf7;border-radius:12px;padding:10px 12px"><div style="font-size:26px;font-weight:800;color:' + (cor || '#0a2a66') + '">' + v + '</div><div class="text-xs muted">' + l + '</div></div>'; };
     var h = '<p class="text-xs muted mb-2">' + LL('Datos de ', 'Dados de ') + '<b>' + fmtData((x.atual.em || '').slice(0, 10)) + '</b> · ' + esc(x.atual.arq || '') + ' · ' + LL('importado por ', 'importado por ') + esc(x.atual.por || '') + ' · ' + LL('atrasos calculados a hoy ', 'atrasos calculados até hoje ') + fmtData(hoje) + '</p>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kp(s.n, LL('Documentos', 'Documentos'), '', 'todos') + kp(s.aprov + ' <span style="font-size:14px">(' + s.pct + '%)</span>', LL('Aprobados', 'Aprovados'), '#166534', 'aprov') + kp(s.rev, LL('En revisión', 'Em revisão'), '#1e40af', 'rev') + kp(s.coment, LL('Con comentarios / reprobados', 'Com comentários / reprovados'), '#92400e', 'coment') + kp(s.prev, LL('Previstos (sin emitir)', 'Previstos (sem emitir)'), '', 'prev') + kp(s.atrasados.length, LL('Atrasados', 'Atrasados'), s.atrasados.length ? '#b42318' : '#166534', 'atr') + kp(s.prox, LL('Vencen en 7 días', 'Vencem em 7 dias'), '#92400e', 'prox') + (s.longe ? kp(s.longe, LL('Previstos a +3 meses (no considerados)', 'Previstos a +3 meses (desconsiderados)'), '#94a3b8', 'longe') : '') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kp(s.n, LL('Documentos', 'Documentos'), '', 'todos') + kp(s.aprov + ' <span style="font-size:14px">(' + s.pct + '%)</span>', LL('Aprobados', 'Aprovados'), '#166534', 'aprov') + kp(s.rev, LL('En revisión', 'Em revisão'), '#1e40af', 'rev') + kp(s.coment, LL('Con comentarios / reprobados', 'Com comentários / reprovados'), '#92400e', 'coment') + kp(s.prev, LL('Previstos (sin emitir)', 'Previstos (sem emitir)'), '', 'prev') + kp(s.atrasados.length, LL('Atrasados', 'Atrasados'), s.atrasados.length ? '#b42318' : '#166534', 'atr') + kp(s.prox, LL('Vencen en 7 días', 'Vencem em 7 dias'), '#92400e', 'prox') + (s.antigo ? kp(s.antigo, LL('Previstos vencidos +6 meses (no considerados)', 'Previstos vencidos +6 meses (desconsiderados)'), '#94a3b8', 'antigo') : '') + (s.longe ? kp(s.longe, LL('Previstos a +3 meses (no considerados)', 'Previstos a +3 meses (desconsiderados)'), '#94a3b8', 'longe') : '') + '</div>' +
       '<div style="height:10px;background:#e5e9f1;border-radius:6px;overflow:hidden;margin-bottom:12px"><div style="width:' + s.pct + '%;height:100%;background:#22b04b"></div></div>';
     // mudanças
     if (h0 && !h0.primeira) {
@@ -3638,11 +3672,11 @@ window.FIREBASE_CONFIG = {
       }).join('') + '</div>';
     }
     // tabela
-    var ordem = { coment: 1, rev: 2, prev: 3, aprov: 4, cancel: 5, longe: 6, obs: 7 };
+    var ordem = { coment: 1, rev: 2, prev: 3, aprov: 4, cancel: 5, longe: 6, antigo: 6, obs: 7 };
     var q = norm(ctrlF.q), lista = docs.map(function (d) { return { d: d, c: ctrlClasse(d, hoje) }; }).filter(function (o) {
       if (q && norm(o.d.k + ' ' + o.d.d + ' ' + o.d.t).indexOf(q) === -1) return false;
       if (ctrlF.est && o.d.ek !== ctrlF.est) return false;
-      if (o.c.g === 'longe' && ctrlF.g !== 'longe') return false;
+      if (ctrlFora(o.c.g) && ctrlF.g !== o.c.g) return false;
       if (ctrlF.g === 'atr' && !(o.c.atr > 0)) return false; if (ctrlF.g === 'prox' && !(o.c.atr <= 0 && o.c.lim && o.c.g !== 'aprov' && o.c.g !== 'cancel' && ctrlDia(o.c.lim, hoje) <= 7)) return false;
       if (ctrlF.g && ctrlF.g !== 'todos' && ctrlF.g !== 'atr' && ctrlF.g !== 'prox' && o.c.g !== ctrlF.g) return false; if (ctrlF.atr && !(o.c.atr > 0)) return false; if (ctrlF.mud && !mudMap[o.d.k]) return false; return true;
     }).sort(function (a, b) { return (b.c.atr > 0) - (a.c.atr > 0) || b.c.atr - a.c.atr || (ordem[a.c.g] || 9) - (ordem[b.c.g] || 9) || a.d.k.localeCompare(b.d.k); });
